@@ -1,0 +1,13 @@
+{
+  "revision": "prototype",
+  "kind": "prototype",
+  "game": "1.0.21.23831",
+  "inputs": {
+    "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe"
+  },
+  "output": {
+    "name": "dasheng_xingzhe_P.pak",
+    "bytes": 4599,
+    "sha256": "255a92c5e4fd223f39d7394a698af880fc67e37024f86b586804c0d7316a9f23"
+  }
+}
