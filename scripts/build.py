@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build dasheng-xingzhe_P.pak from src/ (stdlib only, needs Python 3).
+"""Build the mod pak from src/ (stdlib only, needs Python 3).
+
+The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Baseline sanity: the retail table in orig/ must survive decode -> encode unchanged.
@@ -68,7 +70,7 @@ def run(args: list[str], what: str) -> None:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8-sig"))
-    pak_name = mod.get("pakName", "dasheng_xingzhe_P")
+    pak_name = mod.get("pakName", "super_dasheng")
     pak = DIST / f"{pak_name}.pak"
 
     if STAGE.exists():

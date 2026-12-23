@@ -1,12 +1,12 @@
 {
-  "revision": "v2.0",
+  "revision": "v2.1",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
     "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe"
   },
   "output": {
-    "name": "dasheng_xingzhe_P.pak",
+    "name": "super_dasheng.pak",
     "bytes": 5027,
     "sha256": "a6c63c546310b227eb0f113c141fe82cc7585fae5201a4e53bc035741cb9c60f"
   }

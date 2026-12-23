@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.0**　·　《黑神话：悟空》 1.0.21.23831　·　`dasheng_xingzhe_P.pak`
+**v2.1**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-并入金身与玄铁，组成四套合一。化身技或法宝增攻，暴击或击杀回元气，铜头铁臂转震增棍势并缩短回转。合计九条。
+定名「超级大圣」并更换包名。改用 super_dasheng.pak，内容与 v2.0 相同。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 
