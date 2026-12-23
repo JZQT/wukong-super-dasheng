@@ -41,11 +41,16 @@ TYPE_NAME = "BtlB1.TBFUStSuitDesc"
 
 # --- patch definition -------------------------------------------------------
 TARGET_SUIT_ID = 20    # 试比天高 —— 神珍大圣套（凤翅紫金冠 / 锁子黄金甲 / 点翠飞龙釬 / 藕丝步云履 + 如意金箍棒）
-SOURCE_SUIT_ID = 4     # 日行千里 —— 行者套
-# 行者套原有的两条套装效果沿用其原激活件数（2 件、4 件）；不在这里的按行者套原值。
+# 要搬进大圣套的源套装：
+#   4  日行千里（行者套）
+#   10 借假修真（金身套）
+#   18 铜心铁胆（玄铁套）
+SOURCE_SUIT_IDS = (4, 10, 18)
+# 源套装原有的套装效果沿用其原激活件数；需要特殊映射的写在这里（当前无需覆盖）。
 TRIGGER_OVERRIDES = {900411: 2, 900412: 4}
 # 行者套的神珍（红品）词条 900421 没有激活件数；这里把它挂在 4 件上：
 # 4 件行者披挂即可凑齐行者套，对应到大圣套即“四件大圣披挂”（4 件时已生效；5 件含金箍棒同样生效）。
+# 金身套、玄铁套的 RedQualityInfo 在零售表里为空，没有红品词条可搬。
 RED_TALENT_TRIGGER = 4
 
 
@@ -265,35 +270,48 @@ def find_suit(model: dict, suit_id: int) -> dict:
 
 
 def build_patch(base: dict) -> dict:
-    """Return a copy of `base` with 行者套's set bonuses added to 大圣套."""
+    """Return a copy of `base` with 行者套 + 金身套 + 玄铁套's set bonuses added to 大圣套.
+
+    Every SuitInfo entry of the source suits is copied verbatim (including any
+    AttrEffectID if a future game build adds one), keeping the source trigger
+    count unless TRIGGER_OVERRIDES says otherwise.  A source suit's
+    RedQualityInfo talent is carried over as a normal SuitInfo entry at
+    RED_TALENT_TRIGGER; suits without one (金身套 id=10, 玄铁套 id=18 in the
+    retail table) contribute only their SuitInfo entries.  New entries are
+    stably ordered by TriggerNum so the tooltip lists the 2-piece bonuses
+    together, then the 4-piece ones.
+    """
     model = json.loads(json.dumps(base, ensure_ascii=False))
     target = find_suit(model, TARGET_SUIT_ID)
-    source = find_suit(model, SOURCE_SUIT_ID)
 
     added: list[dict] = []
-    for info in source["SuitInfo"]:
-        effect_id = info["SuitEffectID"]
-        trigger = TRIGGER_OVERRIDES.get(effect_id, info["TriggerNum"])
-        added.append({
-            "TriggerNum": trigger,
-            "SuitEffectID": effect_id,
-            "SuitEffectDesc": info["SuitEffectDesc"],
-        })
-    red = source.get("RedQualityInfo") or {}
-    if not red.get("TalentID"):
-        raise ValueError("source suit has no red-quality talent to carry over")
-    added.append({
-        "TriggerNum": RED_TALENT_TRIGGER,
-        "SuitEffectID": red["TalentID"],
-        "SuitEffectDesc": red["RedQualityEffectDesc"],
-    })
-    added.sort(key=lambda i: i["TriggerNum"])  # stable: keeps 900411 < 900412 < 900421
+    for source_id in SOURCE_SUIT_IDS:
+        source = find_suit(model, source_id)
+        for info in source["SuitInfo"]:
+            effect_id = info.get("SuitEffectID")
+            trigger = TRIGGER_OVERRIDES.get(effect_id, info["TriggerNum"])
+            entry: dict = {"TriggerNum": trigger}
+            if info.get("AttrEffectID"):
+                entry["AttrEffectID"] = info["AttrEffectID"]
+            if effect_id:
+                entry["SuitEffectID"] = effect_id
+            entry["SuitEffectDesc"] = info["SuitEffectDesc"]
+            added.append(entry)
+        red = source.get("RedQualityInfo") or {}
+        if red.get("TalentID"):
+            added.append({
+                "TriggerNum": RED_TALENT_TRIGGER,
+                "SuitEffectID": red["TalentID"],
+                "SuitEffectDesc": red["RedQualityEffectDesc"],
+            })
+    added.sort(key=lambda i: i["TriggerNum"])  # stable: 2-piece group first, then 3/4/5
 
     have = {i.get("SuitEffectID") for i in target["SuitInfo"]}
     for info in added:
-        if info["SuitEffectID"] in have:
+        if info.get("SuitEffectID") in have:
             continue  # already patched (idempotent)
         target["SuitInfo"].append(info)
+        have.add(info.get("SuitEffectID"))
     return model
 
 

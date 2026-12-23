@@ -1,8 +1,13 @@
 // Independent validator for FUStSuitDesc.data, using the game's own BtlB1 protobuf classes
 // (GSE.ProtobufDB.dll + Google.Protobuf.dll + their System.Memory dependencies).
 //
-//   GseSuitCheck.exe <table.data> [more.data ...]              dump suits 4 and 20
-//   GseSuitCheck.exe --expect-xingzhe <orig.data> <new.data>   verify the patch semantically
+//   GseSuitCheck.exe <table.data> [more.data ...]              dump suits 4, 10, 18 and 20
+//   GseSuitCheck.exe --expect-4sets <orig.data> <new.data>     verify the patch semantically
+//
+// The patch adds the set bonuses of 行者套 (id=4), 金身套 (id=10) and 玄铁套 (id=18)
+// to 大圣套 (id=20).  The expected 7 appended entries are derived from the original
+// retail table itself and ordered the same way fustsuit.build_patch() orders them
+// (stable sort by TriggerNum; 行者套's red-quality talent 900421 goes on 4 pieces).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,14 +20,14 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        if (args.Length == 3 && args[0] == "--expect-xingzhe")
+        if (args.Length == 3 && args[0] == "--expect-4sets")
         {
-            return ExpectXingzhe(args[1], args[2]);
+            return ExpectFourSets(args[1], args[2]);
         }
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: GseSuitCheck.exe <FUStSuitDesc.data> [more.data ...]");
-            Console.Error.WriteLine("       GseSuitCheck.exe --expect-xingzhe <orig.data> <new.data>");
+            Console.Error.WriteLine("       GseSuitCheck.exe --expect-4sets <orig.data> <new.data>");
             return 2;
         }
         foreach (string path in args)
@@ -45,7 +50,7 @@ internal static class Program
         Console.WriteLine("  suits=" + table.List.Count + " bytes=" + bytes.Length);
         foreach (FUStSuitDesc s in table.List)
         {
-            if (s.ID == 20 || s.ID == 4)
+            if (s.ID == 20 || s.ID == 4 || s.ID == 10 || s.ID == 18)
             {
                 Console.WriteLine("  suit " + s.ID + " name=" + s.SuitName + " tag=" + s.LocalizationTag
                     + " infos=" + s.SuitInfo.Count
@@ -84,7 +89,30 @@ internal static class Program
         return true;
     }
 
-    private static int ExpectXingzhe(string origPath, string newPath)
+    // Copy one SuitInfo entry of a source suit, keeping its text/ids and setting the trigger.
+    private static FUStSuitInfo ExpectCopy(FUStSuitDesc src, int effectId, int trigger)
+    {
+        FUStSuitInfo x = src.SuitInfo.First(delegate(FUStSuitInfo i) { return i.SuitEffectID == effectId; });
+        FUStSuitInfo e = new FUStSuitInfo();
+        e.TriggerNum = trigger;
+        e.AttrEffectID = x.AttrEffectID;
+        e.SuitEffectID = x.SuitEffectID;
+        e.SuitEffectDesc = x.SuitEffectDesc;
+        return e;
+    }
+
+    // 行者套's red-quality talent has no piece count of its own; this mod puts it on 4 pieces.
+    private static FUStSuitInfo ExpectRedTalent(FUStSuitDesc src, int trigger)
+    {
+        if (src.RedQualityInfo.TalentID == 0) throw new InvalidOperationException("suit " + src.ID + " has no red-quality talent");
+        FUStSuitInfo e = new FUStSuitInfo();
+        e.TriggerNum = trigger;
+        e.SuitEffectID = src.RedQualityInfo.TalentID;
+        e.SuitEffectDesc = src.RedQualityInfo.RedQualityEffectDesc;
+        return e;
+    }
+
+    private static int ExpectFourSets(string origPath, string newPath)
     {
         TBFUStSuitDesc orig = Parse(origPath);
         TBFUStSuitDesc neu = Parse(newPath);
@@ -96,7 +124,9 @@ internal static class Program
             return 1;
         }
         Dictionary<int, FUStSuitDesc> byId = neu.List.ToDictionary(delegate(FUStSuitDesc s) { return s.ID; });
-        FUStSuitDesc src = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 4; });
+        FUStSuitDesc src4 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 4; });
+        FUStSuitDesc src10 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 10; });
+        FUStSuitDesc src18 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 18; });
 
         foreach (FUStSuitDesc os in orig.List)
         {
@@ -121,7 +151,7 @@ internal static class Program
                 continue;
             }
 
-            // --- suit 20: only SuitInfo gets 3 appended entries, everything else stays ---------
+            // --- suit 20: only SuitInfo gets 7 appended entries, everything else stays ---------
             bool sameOther = os.SuitName == ns.SuitName && os.LocalizationTag == ns.LocalizationTag && SameRed(os.RedQualityInfo, ns.RedQualityInfo);
             if (!sameOther)
             {
@@ -129,9 +159,9 @@ internal static class Program
                 ok = false;
             }
             int n0 = os.SuitInfo.Count;
-            if (ns.SuitInfo.Count != n0 + 3)
+            if (ns.SuitInfo.Count != n0 + 7)
             {
-                Console.WriteLine("FAIL: suit 20 SuitInfo count " + n0 + " -> " + ns.SuitInfo.Count + ", expected " + (n0 + 3));
+                Console.WriteLine("FAIL: suit 20 SuitInfo count " + n0 + " -> " + ns.SuitInfo.Count + ", expected " + (n0 + 7));
                 ok = false;
                 continue;
             }
@@ -146,23 +176,36 @@ internal static class Program
                 ok = false;
             }
 
-            // expected additions, derived from 行者套 (suit 4) in the retail table itself
-            FUStSuitInfo x411 = src.SuitInfo.First(delegate(FUStSuitInfo i) { return i.SuitEffectID == 900411; });
-            FUStSuitInfo x412 = src.SuitInfo.First(delegate(FUStSuitInfo i) { return i.SuitEffectID == 900412; });
-
-            FUStSuitInfo e411 = new FUStSuitInfo();
-            e411.TriggerNum = 2; e411.SuitEffectID = x411.SuitEffectID; e411.SuitEffectDesc = x411.SuitEffectDesc;
-            FUStSuitInfo e412 = new FUStSuitInfo();
-            e412.TriggerNum = 4; e412.SuitEffectID = x412.SuitEffectID; e412.SuitEffectDesc = x412.SuitEffectDesc;
-            FUStSuitInfo e421 = new FUStSuitInfo();
-            e421.TriggerNum = 4; e421.SuitEffectID = src.RedQualityInfo.TalentID; e421.SuitEffectDesc = src.RedQualityInfo.RedQualityEffectDesc;
-
-            FUStSuitInfo[] expected = new FUStSuitInfo[] { e411, e412, e421 };
-            for (int i = 0; i < 3; i++)
+            // expected additions, derived from 行者套 (suit 4), 金身套 (suit 10) and 玄铁套 (suit 18)
+            // in the retail table itself, in the order build_patch() appends them:
+            //   TriggerNum 2: 900411 (行者), 901011 (金身), 901811 (玄铁)
+            //   TriggerNum 4: 900412 (行者), 900421 (行者红品), 901012 (金身), 901812 (玄铁)
+            FUStSuitInfo[] expected = new FUStSuitInfo[]
+            {
+                ExpectCopy(src4, 900411, 2),
+                ExpectCopy(src10, 901011, 2),
+                ExpectCopy(src18, 901811, 2),
+                ExpectCopy(src4, 900412, 4),
+                ExpectRedTalent(src4, 4),
+                ExpectCopy(src10, 901012, 4),
+                ExpectCopy(src18, 901812, 4),
+            };
+            for (int i = 0; i < expected.Length; i++)
             {
                 if (!SameInfo(ns.SuitInfo[n0 + i], expected[i]))
                 {
-                    Console.WriteLine("FAIL: appended entry #" + (i + 1) + " does not match the expected copy of suit 4 data");
+                    Console.WriteLine("FAIL: appended entry #" + (i + 1) + " (effect " + expected[i].SuitEffectID
+                        + ", trigger " + expected[i].TriggerNum + ") does not match the expected copy of suit 4/10/18 data");
+                    ok = false;
+                }
+            }
+            // the 9 entries must be 9 distinct effects (no duplicate effect ids)
+            HashSet<int> effects = new HashSet<int>();
+            foreach (FUStSuitInfo i in ns.SuitInfo)
+            {
+                if (i.SuitEffectID != 0 && !effects.Add(i.SuitEffectID))
+                {
+                    Console.WriteLine("FAIL: duplicate SuitEffectID " + i.SuitEffectID + " in suit 20");
                     ok = false;
                 }
             }
@@ -181,7 +224,7 @@ internal static class Program
             ok = false;
         }
 
-        Console.WriteLine(ok ? "PASS: all suits except id=20 are identical; id=20 kept its 2 entries and gained exactly the 3 expected entries copied from suit 4" : "FAILED");
+        Console.WriteLine(ok ? "PASS: all suits except id=20 are identical; id=20 kept its 2 entries and gained exactly the 7 expected entries copied from suits 4/10/18 (4 sets total)" : "FAILED");
         return ok ? 0 : 1;
     }
 }
