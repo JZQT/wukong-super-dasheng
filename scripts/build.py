@@ -31,6 +31,16 @@ DIST = ROOT / "dist"
 STAGE = DIST / "_stage"
 B1PAK = SCRIPTS / "b1pak.py"
 
+# Where the table lives in the game, and how we spell it inside the mod pak.
+# We mount the pak one folder higher (PBTable/) and store the table under NoneRuntime/,
+# exactly mirroring the retail chunk's logical path:
+#   ../../../b1/Content/00Main/PBTable/NoneRuntime/FUStSuitDesc.data
+# (mounting at .../NoneRuntime/ would put the file in the pak's root "/" folder and
+#  yield a logical path with a doubled slash, so we avoid that layout.)
+GAME_TABLE = "b1/Content/00Main/PBTable/NoneRuntime/FUStSuitDesc.data"
+PAK_MOUNT = "../../../b1/Content/00Main/PBTable/"
+PAK_NAME = "NoneRuntime/FUStSuitDesc.data"
+
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -77,42 +87,26 @@ def main() -> int:
 
     # 2. encode src ---------------------------------------------------------------
     print("[2/4] encode src -> protobuf and verify")
-    sources = sorted(SRC.rglob("*.json"))
-    if not sources:
-        fail(f"no *.json tables under {SRC}")
-    staged = []
-    new_model = None
-    for json_path in sources:
-        rel = json_path.relative_to(SRC)
-        game = rel.with_suffix(".data").as_posix()  # game path below the game root, e.g. b1/Content/...
-        model = fustsuit.load_json(json_path)
-        data = fustsuit.encode(model)
-        stage_path = STAGE / rel.with_suffix(".data")
-        stage_path.parent.mkdir(parents=True, exist_ok=True)
-        stage_path.write_bytes(data)
-        if fustsuit.decode(data) != model:
-            fail(f"{rel} does not decode back to its JSON source")
-        if game.endswith("FUStSuitDesc.data"):
-            new_model = fustsuit.decode(data)
-        staged.append((game, stage_path))
-        print(f"    OK: {game} -> {len(data)} bytes (decodes back to JSON source)")
+    json_path = SRC / (GAME_TABLE[: -len(".data")] + ".json")
+    if not json_path.exists():
+        fail(f"missing source table {json_path}")
+    rel = json_path.relative_to(SRC)
+    model = fustsuit.load_json(json_path)
+    data = fustsuit.encode(model)
+    stage_path = STAGE / rel.with_suffix(".data")
+    stage_path.parent.mkdir(parents=True, exist_ok=True)
+    stage_path.write_bytes(data)
+    new_model = fustsuit.decode(data)
+    if new_model != model:
+        fail(f"{rel} does not decode back to its JSON source")
+    print(f"    OK: {GAME_TABLE} -> {len(data)} bytes (decodes back to JSON source)")
 
     # 3. pack ---------------------------------------------------------------------
     print("[3/4] pack")
-    common = staged[0][0].split("/")[:-1]
-    for game, _ in staged[1:]:
-        parts = game.split("/")[:-1]
-        n = 0
-        while n < len(common) and n < len(parts) and common[n] == parts[n]:
-            n += 1
-        common = common[:n]
-    prefix = "/".join(common) + "/"
-    mount = "../../../" + prefix
-    files = [f"{game[len(prefix):]}={path}" for game, path in staged]
-    print(f"    mount: {mount}")
-    for item in files:
-        print(f"    file : {item}")
-    run([str(B1PAK), "pack", str(pak), mount, *files], "packing failed")
+    files = [f"{PAK_NAME}={stage_path}"]
+    print(f"    mount: {PAK_MOUNT}")
+    print(f"    entry: {PAK_NAME}")
+    run([str(B1PAK), "pack", str(pak), PAK_MOUNT, *files], "packing failed")
     if not pak.exists() or pak.stat().st_size == 0:
         fail("pak was not created")
 
@@ -121,7 +115,7 @@ def main() -> int:
     run([str(B1PAK), "check", str(pak), *files], "pak contents do not match the staged tables")
 
     # report ------------------------------------------------------------------------
-    stage_bytes = STAGE / "FUStSuitDesc.data"
+    stage_bytes = stage_path
     print()
     print("=== diff: orig -> patched table ===")
     if new_model is not None:
