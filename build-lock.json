@@ -1,13 +1,14 @@
 {
-  "revision": "v2.1",
+  "revision": "v2.2",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
+    "EquipAttrDesc.data": "078553574a4bff307e4e1e45f40f71282507d16eacf5f08b1b92e2ee3fafd85b",
     "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe"
   },
   "output": {
     "name": "super_dasheng.pak",
-    "bytes": 5027,
-    "sha256": "a6c63c546310b227eb0f113c141fe82cc7585fae5201a4e53bc035741cb9c60f"
+    "bytes": 14249,
+    "sha256": "acbcc8703ec2d20b6bbe9d057af82fdd7d9f92ed1adf6974b0c35ab76fdce880"
   }
 }
