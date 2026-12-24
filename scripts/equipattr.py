@@ -20,7 +20,7 @@ All 17 gourds (rows 8001-8017) carry exactly one attribute: AttrID 136,
 whose value equals their number of drinks (老葫芦 4 ... 上清宝 10).  The
 community schema calls AttrID 136 "BloodBottomNumMaxBase" / 酒量.  For the
 Qingtian gourd (EquipDesc id 18011, AttrEffectId 8011) the retail value is
-1.0.  This mod's patch changes ONLY that float to 3.0; every other row,
+1.0.  This mod's patch changes ONLY that float to 5.0; every other row,
 field and byte stays identical.
 
 Usage:
@@ -41,7 +41,7 @@ from pathlib import Path
 # --- patch definition -------------------------------------------------------
 TARGET_ROW_ID = 8011        # EquipAttrDesc row referenced by EquipDesc 18011 (青田葫芦)
 TARGET_ATTR_ID = 136        # BloodBottomNumMaxBase（盛酒量 / 可饮口数）
-TARGET_VALUE = 3.0          # v2.2: 青田葫芦 1 口 -> 3 口
+TARGET_VALUE = 5.0          # v2.3: 青田葫芦 1 口 -> 5 口
 TARGET_LABEL = "青田葫芦"
 ATTR_NAMES = {136: "酒量/可饮口数（BloodBottomNumMaxBase）"}
 

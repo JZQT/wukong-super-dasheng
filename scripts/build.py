@@ -3,9 +3,9 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.2 packs two PBTable tables into one pak:
+v2.3 packs two PBTable tables into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 大圣套 / 行者套 / 金身套 / 玄铁套 四套合一
-  * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 3 口
+  * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Baseline sanity: every retail table in orig/ must survive decode -> encode unchanged.

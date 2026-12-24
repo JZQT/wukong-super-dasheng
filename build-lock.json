@@ -1,5 +1,5 @@
 {
-  "revision": "v2.2",
+  "revision": "v2.3",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
@@ -9,6 +9,6 @@
   "output": {
     "name": "super_dasheng.pak",
     "bytes": 14249,
-    "sha256": "acbcc8703ec2d20b6bbe9d057af82fdd7d9f92ed1adf6974b0c35ab76fdce880"
+    "sha256": "3e0c874813a627ba94709c25909d1f8860d802dd11d97ea486f9f543f269aeff"
   }
 }
