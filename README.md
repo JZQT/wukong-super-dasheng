@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.5**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**v2.6**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-锁子黄金甲获得闭眼禅效果。扩大精准闪避的判定范围，头冠保留疾奔饮酒。
+将闭眼禅移至头冠，还原衣甲。此版暂时移除疾奔饮酒。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

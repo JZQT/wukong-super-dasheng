@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""EquipDesc.data codec + Dasheng unique-effect patches (v2.5).
+"""EquipDesc.data codec + Dasheng unique-effect patch (v2.6).
 
 EquipDesc.data (Black Myth: Wukong 1.0.21.23831, Runtime table) is a bare
 protobuf message.  No .proto is shipped; the wire layout verified against all
@@ -28,23 +28,25 @@ The wire only uses varint and UTF-8 string fields; every retail row has its
 field numbers in ascending order.
 
 Each equipment row has at most ONE EquipEffectID (108 retail rows carry f13,
-none carries it twice).  v2.5 therefore spreads the two unique effects over
-two 神珍大圣 pieces instead of stacking two IDs on one row:
+none carries it twice).  Both 神珍大圣 head and body have NO unique effect in
+the retail table.  Version history of this patch:
 
-  12001 凤翅紫金冠 (神珍大圣头冠, v2.4)
-    f13 = 900401  (行者头; TalentSDesc 900401 -> f5='90401')
-    f14 = "疾奔时可饮酒"
-    Equip 10441 (神珍行者戒箍) carries f13=900441 / f14="疾奔时可饮酒";
-    TalentSDesc 900441 also points to PassiveSkillID 90401.
+  v2.4  12001 凤翅紫金冠 += 行者头效果 900401 / "疾奔时可饮酒"
+  v2.5  12002 锁子黄金甲 += 闭眼禅效果 907007 / EYE_TEXT (kept 12001 行者头)
+  v2.6  per user request: REMOVE 疾奔时可饮酒 from 12001, MOVE 闭眼禅 onto
+        12001 凤翅紫金冠, and restore 12002 锁子黄金甲 to the retail row.
+        Final state: only 12001 is patched.
 
-  12002 锁子黄金甲 (神珍大圣衣甲, v2.5)
+  12001 凤翅紫金冠 (神珍大圣头冠, v2.6)
     f13 = 907007  (眼罩 / 闭眼禅; TalentSDesc 907007 -> f6='1093')
     f14 = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
     Equip 17007 (闭眼禅) carries exactly this f13/f14.  Buff 1093
     (FUStBuffDesc-Talent, "眼罩-增加精准闪避范围") runs
     SetPreciseCompRelativeScale = 1.5 on the player: it enlarges the
-    precise-dodge range, not a timed window.  Both f14 strings are copied
-    verbatim from the retail source rows.
+    precise-dodge range, not a timed window.  The f14 string is copied
+    verbatim from the retail 17007 row.
+
+  12002 锁子黄金甲 (神珍大圣衣甲): unchanged from retail (no f13/f14).
 
 All other rows, fields and bytes stay identical.
 
@@ -66,15 +68,10 @@ from pathlib import Path
 # --- patch definition -------------------------------------------------------
 TARGET_ROW_ID = 12001          # 神珍大圣套·头冠（凤翅紫金冠，Dashengtao）
 TARGET_ROW_NAME = "凤翅紫金冠"
-TARGET_EFFECT_ID = 900401      # TalentSDesc 900401 (行者头) -> PassiveSkillID 90401
-TARGET_EFFECT_TEXT = "疾奔时可饮酒"
-TARGET_PASSIVE_SKILL_ID = 90401
-SOURCE_EQUIP_EX_ID = 10441     # 神珍行者戒箍：f13=900441（同样 -> PassiveSkillID 90401）
-EYE_ROW_ID = 12002             # 神珍大圣套·衣甲（锁子黄金甲）
-EYE_ROW_NAME = "锁子黄金甲"
-EYE_EFFECT_ID = 907007         # TalentSDesc 907007（眼罩）-> BuffID 1093
-EYE_EFFECT_TEXT = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
-EYE_SOURCE_EQUIP_ID = 17007    # 闭眼禅：f13=907007，f14 与本补丁逐字相同
+TARGET_EFFECT_ID = 907007      # TalentSDesc 907007（眼罩 / 闭眼禅）-> BuffID 1093
+TARGET_EFFECT_TEXT = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
+SOURCE_EQUIP_ID = 17007        # 闭眼禅：f13=907007，f14 与本补丁逐字相同
+SOURCE_EQUIP_NAME = "闭眼禅"
 
 PATCH_TARGETS = (
     {
@@ -83,15 +80,7 @@ PATCH_TARGETS = (
         "slot": "头冠",
         "effect_id": TARGET_EFFECT_ID,
         "effect_text": TARGET_EFFECT_TEXT,
-        "source": "行者戒箍 10441 / TalentSDesc 900441 → f5=90401；TalentSDesc 900401 同为 90401",
-    },
-    {
-        "row_id": EYE_ROW_ID,
-        "row_name": EYE_ROW_NAME,
-        "slot": "衣甲",
-        "effect_id": EYE_EFFECT_ID,
-        "effect_text": EYE_EFFECT_TEXT,
-        "source": "闭眼禅 17007 / TalentSDesc 907007 → f6=1093（SetPreciseCompRelativeScale 1.5）",
+        "source": "闭眼禅 17007 / TalentSDesc 907007 → BuffID 1093（SetPreciseCompRelativeScale 1.5，扩大精准闪避范围）",
     },
 )
 
@@ -251,7 +240,11 @@ def _set_field(row: dict, fno: int, value: int | str) -> None:
 
 
 def build_patch(base: dict) -> dict:
-    """Return a copy of base with each PATCH_TARGETS row gaining f13/f14."""
+    """Return a copy of base with each PATCH_TARGETS row gaining f13/f14.
+
+    v2.6 has exactly one target (12001 凤翅紫金冠 -> 闭眼禅).  12002 锁子黄金甲
+    is not touched, so it stays byte-identical to the retail row.
+    """
     model = json.loads(json.dumps(base))
     for target in PATCH_TARGETS:
         row = find_row(model, target["row_id"])
