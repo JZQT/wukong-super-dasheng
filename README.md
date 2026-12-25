@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.3**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**v2.4**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-青田葫芦扩至五口。只调整容量上限，延续原有回酒节奏。
+凤翅紫金冠获得疾奔饮酒。套用行者戒箍的独门妙用。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

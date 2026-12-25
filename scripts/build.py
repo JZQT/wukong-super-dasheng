@@ -3,9 +3,10 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.3 packs two PBTable tables into one pak:
+v2.4 packs three PBTable tables into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 大圣套 / 行者套 / 金身套 / 玄铁套 四套合一
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
+  * Runtime/EquipDesc.data         — 神珍大圣套头冠 12001 加行者戒箍独门妙用「疾奔时可饮酒」
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Baseline sanity: every retail table in orig/ must survive decode -> encode unchanged.
@@ -28,6 +29,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 sys.path.insert(0, str(SCRIPTS))
+import equipdesc   # noqa: E402  (same folder)
 import equipattr  # noqa: E402  (same folder)
 import fustsuit    # noqa: E402  (same folder)
 
@@ -40,6 +42,7 @@ B1PAK = SCRIPTS / "b1pak.py"
 # Mount at PBTable/ and mirror each retail chunk's logical path:
 #   ../../../b1/Content/00Main/PBTable/NoneRuntime/FUStSuitDesc.data
 #   ../../../b1/Content/00Main/PBTable/Runtime/EquipAttrDesc.data
+#   ../../../b1/Content/00Main/PBTable/Runtime/EquipDesc.data
 PAK_MOUNT = "../../../b1/Content/00Main/PBTable/"
 
 TABLES = [
@@ -54,6 +57,12 @@ TABLES = [
         "codec": equipattr,
         "game_path": "b1/Content/00Main/PBTable/Runtime/EquipAttrDesc.data",
         "entry": "Runtime/EquipAttrDesc.data",
+    },
+    {
+        "name": "EquipDesc",
+        "codec": equipdesc,
+        "game_path": "b1/Content/00Main/PBTable/Runtime/EquipDesc.data",
+        "entry": "Runtime/EquipDesc.data",
     },
 ]
 
@@ -103,6 +112,16 @@ def report_equipattr(base: dict, new: dict) -> None:
     old_attr = equipattr.find_attr(old_row, equipattr.TARGET_ATTR_ID)
     print(f"    青田葫芦 EquipAttrDesc id={equipattr.TARGET_ROW_ID}: attr {equipattr.TARGET_ATTR_ID} "
           f"{old_attr.get('Value')!r} -> {attr.get('Value')!r} 口（回酒速度逻辑不改）")
+
+
+def report_equipdesc(base: dict, new: dict) -> None:
+    row = equipdesc.find_row(new, equipdesc.TARGET_ROW_ID)
+    print(f"    大圣套头冠 EquipDesc id={equipdesc.TARGET_ROW_ID} {equipdesc.TARGET_ROW_NAME}：")
+    print(f"      f13 EquipEffectID -> {equipdesc.TARGET_EFFECT_ID} "
+          f"（TalentSDesc {equipdesc.TARGET_EFFECT_ID} -> PassiveSkillID {equipdesc.TARGET_PASSIVE_SKILL_ID}）")
+    print(f"      f14 独门妙用 -> {equipdesc.TARGET_EFFECT_TEXT!r} "
+          f"（行者戒箍 10441 / 900441 同样指向 PassiveSkillID {equipdesc.TARGET_PASSIVE_SKILL_ID}）")
+    print(f"      结果：{equipdesc.describe_row(row)}")
 
 
 def main() -> int:
@@ -181,6 +200,8 @@ def main() -> int:
             report_suit(base, new)
         elif table["name"] == "EquipAttrDesc":
             report_equipattr(base, new)
+        elif table["name"] == "EquipDesc":
+            report_equipdesc(base, new)
 
     print()
     print("=== files ===")
