@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.6**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**v2.7**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-将闭眼禅移至头冠，还原衣甲。此版暂时移除疾奔饮酒。
+将疾奔饮酒放回锁子黄金甲。保留头冠的闪身效果。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

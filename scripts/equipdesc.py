@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""EquipDesc.data codec + Dasheng unique-effect patch (v2.6).
+"""EquipDesc.data codec + Dasheng unique-effect patch (v2.7).
 
 EquipDesc.data (Black Myth: Wukong 1.0.21.23831, Runtime table) is a bare
 protobuf message.  No .proto is shipped; the wire layout verified against all
@@ -35,9 +35,9 @@ the retail table.  Version history of this patch:
   v2.5  12002 锁子黄金甲 += 闭眼禅效果 907007 / EYE_TEXT (kept 12001 行者头)
   v2.6  per user request: REMOVE 疾奔时可饮酒 from 12001, MOVE 闭眼禅 onto
         12001 凤翅紫金冠, and restore 12002 锁子黄金甲 to the retail row.
-        Final state: only 12001 is patched.
+  v2.7  12002 锁子黄金甲 gains 行者戒箍's 疾奔时可饮酒. Keep 12001 as in v2.6.
 
-  12001 凤翅紫金冠 (神珍大圣头冠, v2.6)
+  12001 凤翅紫金冠 (神珍大圣头冠)
     f13 = 907007  (眼罩 / 闭眼禅; TalentSDesc 907007 -> f6='1093')
     f14 = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
     Equip 17007 (闭眼禅) carries exactly this f13/f14.  Buff 1093
@@ -46,7 +46,9 @@ the retail table.  Version history of this patch:
     precise-dodge range, not a timed window.  The f14 string is copied
     verbatim from the retail 17007 row.
 
-  12002 锁子黄金甲 (神珍大圣衣甲): unchanged from retail (no f13/f14).
+  12002 锁子黄金甲 (神珍大圣衣甲)
+    f13 = 900401  (行者戒箍 10401; TalentSDesc 900401 -> PassiveSkillID 90401)
+    f14 = "疾奔时可饮酒"
 
 All other rows, fields and bytes stay identical.
 
@@ -80,7 +82,19 @@ PATCH_TARGETS = (
         "slot": "头冠",
         "effect_id": TARGET_EFFECT_ID,
         "effect_text": TARGET_EFFECT_TEXT,
+        "source_id": SOURCE_EQUIP_ID,
+        "source_name": SOURCE_EQUIP_NAME,
         "source": "闭眼禅 17007 / TalentSDesc 907007 → BuffID 1093（SetPreciseCompRelativeScale 1.5，扩大精准闪避范围）",
+    },
+    {
+        "row_id": 12002,
+        "row_name": "锁子黄金甲",
+        "slot": "衣甲",
+        "effect_id": 900401,
+        "effect_text": "疾奔时可饮酒",
+        "source_id": 10401,
+        "source_name": "行者戒箍",
+        "source": "行者戒箍 10401 / TalentSDesc 900401 → PassiveSkillID 90401",
     },
 )
 
@@ -240,13 +254,13 @@ def _set_field(row: dict, fno: int, value: int | str) -> None:
 
 
 def build_patch(base: dict) -> dict:
-    """Return a copy of base with each PATCH_TARGETS row gaining f13/f14.
-
-    v2.6 has exactly one target (12001 凤翅紫金冠 -> 闭眼禅).  12002 锁子黄金甲
-    is not touched, so it stays byte-identical to the retail row.
-    """
+    """Copy each source's effect and description, preserving all other fields."""
     model = json.loads(json.dumps(base))
     for target in PATCH_TARGETS:
+        source = field_map(find_row(base, target["source_id"]), strict=True)
+        expected = (target["source_name"], target["effect_id"], target["effect_text"])
+        if (source.get(3), source.get(13), source.get(14)) != expected:
+            raise ValueError(f"unknown source effect on row {target['source_id']}: expected {expected!r}")
         row = find_row(model, target["row_id"])
         current = field_map(row, strict=True)
         if current.get(3) != target["row_name"]:
@@ -255,8 +269,8 @@ def build_patch(base: dict) -> dict:
             raise ValueError(f"row {target['row_id']} already has a different f13: {current.get(13)!r}")
         if current.get(14) not in (None, target["effect_text"]):
             raise ValueError(f"row {target['row_id']} already has a different f14: {current.get(14)!r}")
-        _set_field(row, 13, target["effect_id"])
-        _set_field(row, 14, target["effect_text"])
+        _set_field(row, 13, source[13])
+        _set_field(row, 14, source[14])
     return model
 
 

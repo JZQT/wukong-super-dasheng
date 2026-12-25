@@ -3,12 +3,11 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.6 packs three PBTable tables into one pak:
+v2.7 packs three PBTable tables into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 大圣套 / 行者套 / 金身套 / 玄铁套 四套合一
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
-  * Runtime/EquipDesc.data         — 神珍大圣套头冠 12001「凤翅紫金冠」独门妙用：
-                                       闭眼禅「更容易触发闪身」（衣甲 12002 保持原版，
-                                       原版大圣头冠/衣甲均无独门妙用）
+  * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
+                                     锁子黄金甲 12002「疾奔时可饮酒」
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Baseline sanity: every retail table in orig/ must survive decode -> encode unchanged.
@@ -120,8 +119,9 @@ def report_equipdesc(base: dict, new: dict) -> None:
     for target in equipdesc.PATCH_TARGETS:
         row = equipdesc.find_row(new, target["row_id"])
         print(f"    大圣套{target['slot']} EquipDesc id={target['row_id']} {target['row_name']}：")
-        print(f"      f13 EquipEffectID -> {target['effect_id']}（{target['source']}）")
-        print(f"      f14 独门妙用 -> {target['effect_text']!r}")
+        fields = equipdesc.field_map(row, strict=True)
+        print(f"      f13 EquipEffectID -> {fields.get(13)}")
+        print(f"      f14 独门妙用 -> {fields.get(14)!r}")
         print(f"      结果：{equipdesc.describe_row(row)}")
 
 
