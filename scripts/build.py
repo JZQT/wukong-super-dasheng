@@ -3,10 +3,10 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.4 packs three PBTable tables into one pak:
+v2.5 packs three PBTable tables into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 大圣套 / 行者套 / 金身套 / 玄铁套 四套合一
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
-  * Runtime/EquipDesc.data         — 神珍大圣套头冠 12001 加行者戒箍独门妙用「疾奔时可饮酒」
+  * Runtime/EquipDesc.data         — 神珍大圣套独门妙用：头冠 12001「疾奔时可饮酒」、衣甲 12002「更容易触发闪身」
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Baseline sanity: every retail table in orig/ must survive decode -> encode unchanged.
@@ -115,13 +115,12 @@ def report_equipattr(base: dict, new: dict) -> None:
 
 
 def report_equipdesc(base: dict, new: dict) -> None:
-    row = equipdesc.find_row(new, equipdesc.TARGET_ROW_ID)
-    print(f"    大圣套头冠 EquipDesc id={equipdesc.TARGET_ROW_ID} {equipdesc.TARGET_ROW_NAME}：")
-    print(f"      f13 EquipEffectID -> {equipdesc.TARGET_EFFECT_ID} "
-          f"（TalentSDesc {equipdesc.TARGET_EFFECT_ID} -> PassiveSkillID {equipdesc.TARGET_PASSIVE_SKILL_ID}）")
-    print(f"      f14 独门妙用 -> {equipdesc.TARGET_EFFECT_TEXT!r} "
-          f"（行者戒箍 10441 / 900441 同样指向 PassiveSkillID {equipdesc.TARGET_PASSIVE_SKILL_ID}）")
-    print(f"      结果：{equipdesc.describe_row(row)}")
+    for target in equipdesc.PATCH_TARGETS:
+        row = equipdesc.find_row(new, target["row_id"])
+        print(f"    大圣套{target['slot']} EquipDesc id={target['row_id']} {target['row_name']}：")
+        print(f"      f13 EquipEffectID -> {target['effect_id']}（{target['source']}）")
+        print(f"      f14 独门妙用 -> {target['effect_text']!r}")
+        print(f"      结果：{equipdesc.describe_row(row)}")
 
 
 def main() -> int:

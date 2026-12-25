@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""EquipDesc.data codec + Dasheng crown unique-effect patch (v2.4).
+"""EquipDesc.data codec + Dasheng unique-effect patches (v2.5).
 
 EquipDesc.data (Black Myth: Wukong 1.0.21.23831, Runtime table) is a bare
 protobuf message.  No .proto is shipped; the wire layout verified against all
@@ -27,14 +27,26 @@ protobuf message.  No .proto is shipped; the wire layout verified against all
 The wire only uses varint and UTF-8 string fields; every retail row has its
 field numbers in ascending order.
 
-Equip 10441 (神珍行者戒箍) carries f13=900441, f14="疾奔时可饮酒".
-TalentSDesc 900441 -> PassiveSkillID 90401; TalentSDesc 900401 (行者头) also
-points to 90401.  The 神珍大圣头冠 12001 (凤翅紫金冠) has no f13/f14, so this
-patch adds only:
-    f13 = 900401
+Each equipment row has at most ONE EquipEffectID (108 retail rows carry f13,
+none carries it twice).  v2.5 therefore spreads the two unique effects over
+two 神珍大圣 pieces instead of stacking two IDs on one row:
+
+  12001 凤翅紫金冠 (神珍大圣头冠, v2.4)
+    f13 = 900401  (行者头; TalentSDesc 900401 -> f5='90401')
     f14 = "疾奔时可饮酒"
-→ the crown gains the 行者戒箍 unique effect "疾奔时可饮酒".  All other rows,
-fields and bytes stay identical.
+    Equip 10441 (神珍行者戒箍) carries f13=900441 / f14="疾奔时可饮酒";
+    TalentSDesc 900441 also points to PassiveSkillID 90401.
+
+  12002 锁子黄金甲 (神珍大圣衣甲, v2.5)
+    f13 = 907007  (眼罩 / 闭眼禅; TalentSDesc 907007 -> f6='1093')
+    f14 = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
+    Equip 17007 (闭眼禅) carries exactly this f13/f14.  Buff 1093
+    (FUStBuffDesc-Talent, "眼罩-增加精准闪避范围") runs
+    SetPreciseCompRelativeScale = 1.5 on the player: it enlarges the
+    precise-dodge range, not a timed window.  Both f14 strings are copied
+    verbatim from the retail source rows.
+
+All other rows, fields and bytes stay identical.
 
 Usage:
     python equipdesc.py decode <in.data> <out.json>
@@ -58,6 +70,30 @@ TARGET_EFFECT_ID = 900401      # TalentSDesc 900401 (行者头) -> PassiveSkillI
 TARGET_EFFECT_TEXT = "疾奔时可饮酒"
 TARGET_PASSIVE_SKILL_ID = 90401
 SOURCE_EQUIP_EX_ID = 10441     # 神珍行者戒箍：f13=900441（同样 -> PassiveSkillID 90401）
+EYE_ROW_ID = 12002             # 神珍大圣套·衣甲（锁子黄金甲）
+EYE_ROW_NAME = "锁子黄金甲"
+EYE_EFFECT_ID = 907007         # TalentSDesc 907007（眼罩）-> BuffID 1093
+EYE_EFFECT_TEXT = "更容易触发<EquipDetail_LegendDesc_KW>闪身</>"
+EYE_SOURCE_EQUIP_ID = 17007    # 闭眼禅：f13=907007，f14 与本补丁逐字相同
+
+PATCH_TARGETS = (
+    {
+        "row_id": TARGET_ROW_ID,
+        "row_name": TARGET_ROW_NAME,
+        "slot": "头冠",
+        "effect_id": TARGET_EFFECT_ID,
+        "effect_text": TARGET_EFFECT_TEXT,
+        "source": "行者戒箍 10441 / TalentSDesc 900441 → f5=90401；TalentSDesc 900401 同为 90401",
+    },
+    {
+        "row_id": EYE_ROW_ID,
+        "row_name": EYE_ROW_NAME,
+        "slot": "衣甲",
+        "effect_id": EYE_EFFECT_ID,
+        "effect_text": EYE_EFFECT_TEXT,
+        "source": "闭眼禅 17007 / TalentSDesc 907007 → f6=1093（SetPreciseCompRelativeScale 1.5）",
+    },
+)
 
 FIELD_LABELS = {
     1: "ID",
@@ -215,18 +251,19 @@ def _set_field(row: dict, fno: int, value: int | str) -> None:
 
 
 def build_patch(base: dict) -> dict:
-    """Return a copy of base with ONLY row 12001 gaining f13/f14."""
+    """Return a copy of base with each PATCH_TARGETS row gaining f13/f14."""
     model = json.loads(json.dumps(base))
-    row = find_row(model, TARGET_ROW_ID)
-    current = field_map(row, strict=True)
-    if current.get(3) != TARGET_ROW_NAME:
-        raise ValueError(f"row {TARGET_ROW_ID} is not {TARGET_ROW_NAME}: {current.get(3)!r}")
-    if current.get(13) not in (None, TARGET_EFFECT_ID):
-        raise ValueError(f"row {TARGET_ROW_ID} already has a different f13: {current.get(13)!r}")
-    if current.get(14) not in (None, TARGET_EFFECT_TEXT):
-        raise ValueError(f"row {TARGET_ROW_ID} already has a different f14: {current.get(14)!r}")
-    _set_field(row, 13, TARGET_EFFECT_ID)
-    _set_field(row, 14, TARGET_EFFECT_TEXT)
+    for target in PATCH_TARGETS:
+        row = find_row(model, target["row_id"])
+        current = field_map(row, strict=True)
+        if current.get(3) != target["row_name"]:
+            raise ValueError(f"row {target['row_id']} is not {target['row_name']}: {current.get(3)!r}")
+        if current.get(13) not in (None, target["effect_id"]):
+            raise ValueError(f"row {target['row_id']} already has a different f13: {current.get(13)!r}")
+        if current.get(14) not in (None, target["effect_text"]):
+            raise ValueError(f"row {target['row_id']} already has a different f14: {current.get(14)!r}")
+        _set_field(row, 13, target["effect_id"])
+        _set_field(row, 14, target["effect_text"])
     return model
 
 
@@ -247,8 +284,9 @@ def diff(a: dict, b: dict) -> list[str]:
     def fmt(values: list[int | str]) -> str:
         return "<无>" if not values else (repr(values[0]) if len(values) == 1 else repr(values))
 
+    labels = {target["row_id"]: target["row_name"] for target in PATCH_TARGETS}
     for rid in sorted(set(a_by) | set(b_by)):
-        label = f" {TARGET_ROW_NAME}" if rid == TARGET_ROW_ID else ""
+        label = f" {labels[rid]}" if rid in labels else ""
         if rid not in a_by:
             lines.append(f"[新增装备] id={rid}{label}")
             continue
@@ -319,8 +357,9 @@ def main(argv: list[str]) -> int:
         base = decode(Path(argv[2]).read_bytes())
         model = build_patch(base)
         dump_json(model, Path(argv[3]))
-        row = find_row(model, TARGET_ROW_ID)
-        print(f"patch: EquipDesc row {TARGET_ROW_ID} ({TARGET_ROW_NAME}) -> EquipEffectID={TARGET_EFFECT_ID}, 独门妙用={TARGET_EFFECT_TEXT!r}")
+        for target in PATCH_TARGETS:
+            print(f"patch: EquipDesc row {target['row_id']} ({target['row_name']}) -> "
+                  f"EquipEffectID={target['effect_id']}, 独门妙用={target['effect_text']!r}")
         return 0
     if cmd == "diff" and len(argv) == 4:
         lines = diff(decode(Path(argv[2]).read_bytes()), decode(Path(argv[3]).read_bytes()))
