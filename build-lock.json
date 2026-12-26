@@ -1,6 +1,6 @@
 {
-  "revision": "literary",
-  "kind": "prototype",
+  "revision": "v2.10",
+  "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
     "ConsumeDesc.data": "74c48d7c0395bfa80e0761d0affcf9ee7bf2c72072c7541206be63f397c1c336",
