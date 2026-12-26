@@ -3,15 +3,17 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.8 packs three PBTable tables into one pak:
+v2.9 packs five PBTable tables into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
                                      锁子黄金甲 12002「疾奔时可饮酒」
+  * Runtime/ConsumeDesc.data       — 龙膏 2012 增加六种酒的附加效果
+  * NoneRuntime/FUStBuffDesc-Item.data — 拆出缓回、回蓝、元气及移速
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
-  1. Baseline sanity: every retail table in orig/ must survive decode -> encode unchanged.
-  2. Encode every table under src/ to protobuf, verify it decodes back to the JSON source.
+  1. Round-trip the three equipment baselines and check retail wine table hashes.
+  2. Encode the three JSON sources and derive the two wine tables from orig/.
   3. Pack the staged tables into dist/<pakName>.pak with b1pak.py (mount = PBTable/).
   4. Read every file back from the pak and compare it with the staged bytes (b1pak.py check).
 Finally each table diff (orig -> new) and SHA-256 hashes are printed.
@@ -33,6 +35,7 @@ sys.path.insert(0, str(SCRIPTS))
 import equipdesc   # noqa: E402  (same folder)
 import equipattr  # noqa: E402  (same folder)
 import fustsuit    # noqa: E402  (same folder)
+import loong_balm
 
 ORIG = ROOT / "orig"
 SRC = ROOT / "src"
@@ -133,9 +136,8 @@ def main() -> int:
 
     if STAGE.exists():
         shutil.rmtree(STAGE)
-    if pak.exists():
-        pak.unlink()
     DIST.mkdir(parents=True, exist_ok=True)
+    candidate = STAGE / pak.name
 
     # 1. baseline -----------------------------------------------------------------
     print("[1/4] baseline round-trip check")
@@ -171,18 +173,29 @@ def main() -> int:
         files.append(f"{table['entry']}={stage_path}")
         print(f"    OK: {table['game_path']} -> {len(data)} bytes (decodes back to JSON source)")
 
+    wine = loong_balm.build(ORIG)
+    for entry, data in wine.items():
+        stage_path = STAGE / "b1/Content/00Main/PBTable" / entry
+        stage_path.parent.mkdir(parents=True, exist_ok=True)
+        stage_path.write_bytes(data)
+        files.append(f"{entry}={stage_path}")
+        print(f"    OK: {entry} -> {len(data)} bytes")
+
     # 3. pack ---------------------------------------------------------------------
     print("[3/4] pack")
     print(f"    mount: {PAK_MOUNT}")
     for table in TABLES:
         print(f"    entry: {table['entry']}")
-    run([str(B1PAK), "pack", str(pak), PAK_MOUNT, *files], "packing failed")
-    if not pak.exists() or pak.stat().st_size == 0:
+    for entry in wine:
+        print(f"    entry: {entry}")
+    run([str(B1PAK), "pack", str(candidate), PAK_MOUNT, *files], "packing failed")
+    if not candidate.exists() or candidate.stat().st_size == 0:
         fail("pak was not created")
 
     # 4. check --------------------------------------------------------------------
     print("[4/4] verify pak contents")
-    run([str(B1PAK), "check", str(pak), *files], "pak contents do not match the staged tables")
+    run([str(B1PAK), "check", str(candidate), *files], "pak contents do not match the staged tables")
+    candidate.replace(pak)
 
     # report ------------------------------------------------------------------------
     print()
@@ -211,6 +224,8 @@ def main() -> int:
         new_bytes = stage_bytes[table["name"]]
         print(f"  orig/{table['name']}.data   {len(orig_bytes)} bytes  sha256 {sha256(orig_bytes)}")
         print(f"  stage {table['entry']}   {len(new_bytes)} bytes  sha256 {sha256(new_bytes)}")
+    for entry, data in wine.items():
+        print(f"  stage {entry}   {len(data)} bytes  sha256 {sha256(data)}")
     pak_bytes = pak.read_bytes()
     print(f"  dist/{pak.name}  {len(pak_bytes)} bytes  sha256 {sha256(pak_bytes)}")
 

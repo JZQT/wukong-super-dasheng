@@ -1,15 +1,17 @@
 {
-  "revision": "v2.8",
+  "revision": "v2.9",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
+    "ConsumeDesc.data": "74c48d7c0395bfa80e0761d0affcf9ee7bf2c72072c7541206be63f397c1c336",
     "EquipAttrDesc.data": "078553574a4bff307e4e1e45f40f71282507d16eacf5f08b1b92e2ee3fafd85b",
     "EquipDesc.data": "f548ad408eb463d55bfd04c49b4206fd4b062bb6653194ad2d796373ceb50ef5",
+    "FUStBuffDesc-Item.data": "79a2ace931c9f1ba65f83c43f6e831ece15364caab63ba55f9c021795294f4a4",
     "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe"
   },
   "output": {
     "name": "super_dasheng.pak",
-    "bytes": 82207,
-    "sha256": "780109d83ff2dfd843907644027d1ccd3fff4c0845618c45cf1cf6d89f0d1102"
+    "bytes": 94114,
+    "sha256": "2b57c81abfaf2bd9882d33e4d40ab19fd6a5754730d15b60fff7dd1407a3c762"
   }
 }
