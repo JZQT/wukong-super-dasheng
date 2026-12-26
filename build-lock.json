@@ -1,5 +1,5 @@
 {
-  "revision": "numeric-short",
+  "revision": "literary",
   "kind": "prototype",
   "game": "1.0.21.23831",
   "inputs": {
@@ -13,7 +13,7 @@
   },
   "output": {
     "name": "super_dasheng.pak",
-    "bytes": 2930211,
-    "sha256": "d106bd397ec326fdaa546653dafb8b4455d8a99990ee379f5f86c7128b49318d"
+    "bytes": 2930636,
+    "sha256": "8ea1de7e8d41d83a4f60b3ad571fcf0090cb563d83bfddbc8c3665b57bce780f"
   }
 }
