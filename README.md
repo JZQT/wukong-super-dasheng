@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**numeric-long**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**numeric-short**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-试写龙膏详情与 HUD 数值长稿。首份说明构建，仅供预览。
+压缩龙膏数值说明。缩短详情和 HUD 文字，保留关键词高亮。
 
 > 开发试作，仅供历史复现。正式交付以带版本号的提交为准。
 
