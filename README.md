@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.10**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**v2.10.1**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng_1_P.pak`
 
-将龙膏简体中文说明纳入正式版。更新详情与 HUD，保留原有名称、诗句和关键词高亮。
+提高主包加载优先级。改名为 super_dasheng_1_P.pak，修复官方更新后部分酒效和文字未加载的问题。包内数据不变。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

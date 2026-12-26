@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
-The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.10 packs six PBTable tables and simplified Chinese strings into one pak:
+The patch suffix on super_dasheng_1_P.pak raises its priority over the retail update.
+v2.10.1 packs six PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
@@ -132,7 +132,7 @@ def report_equipdesc(base: dict, new: dict) -> None:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     mod = json.loads((ROOT / "mod.json").read_text(encoding="utf-8-sig"))
-    pak_name = mod.get("pakName", "super_dasheng")
+    pak_name = mod["pakName"]
     pak = DIST / f"{pak_name}.pak"
 
     if STAGE.exists():

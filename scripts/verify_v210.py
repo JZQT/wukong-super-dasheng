@@ -1,13 +1,17 @@
-"""Offline v2.10 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.10.1 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import b1pak
 from equipdesc import _fields
-from verify_v29 import BUFF, CONSUME, DIST, ROOT, V28, check, rows, verify_buffs, verify_consume
+from verify_v29 import BUFF, CONSUME, ROOT, V28, check, rows, verify_buffs, verify_consume
+
+DIST = ROOT / "dist/super_dasheng_1_P.pak"
+V210_SHA = "8ea1de7e8d41d83a4f60b3ad571fcf0090cb563d83bfddbc8c3665b57bce780f"
 
 MOUNT = "../../../b1/Content/"
 PB = "00Main/PBTable/"
@@ -47,15 +51,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pak", type=Path, nargs="?", help="installed pak to compare against dist")
     installed = parser.parse_args().pak
+    config = json.loads((ROOT / "mod.json").read_text(encoding="utf-8-sig"))
+    check(config["pakName"] + ".pak" == DIST.name, "Patch priority filename mismatch")
     raw = DIST.read_bytes()
+    check(digest(raw) == V210_SHA, "This update must preserve the exact v2.10 payload")
     if installed is not None:
+        check(installed.name == DIST.name, "Wrong patch filename")
+        check(not installed.with_name("super_dasheng.pak").exists(), "Old pak still present")
         check(installed.read_bytes() == raw, "Installed pak differs from dist")
         print("PASS: installed pak matches dist:", installed)
-    version, mount, entries = b1pak.list_pak(DIST, None)
+    target = installed or DIST
+    version, mount, entries = b1pak.list_pak(target, None)
     expected = {PB + k for k in V29} | set(RELEASE)
     check(version == 11 and mount == MOUNT and len(entries) == 7, "Unexpected pak layout")
     check({e[5] for e in entries} == {MOUNT + k for k in expected}, "Unexpected members")
-    data = {e[5][len(MOUNT):]: b1pak.read_file(DIST, e, None, None) for e in entries}
+    data = {e[5][len(MOUNT):]: b1pak.read_file(target, e, None, None) for e in entries}
     for k, sha in V29.items():
         check(digest(data[PB + k]) == sha, f"v2.9 table changed: {k}")
     print("PASS: seven members, all five v2.9 tables byte-identical")
