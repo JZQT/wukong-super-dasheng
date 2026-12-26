@@ -3,7 +3,7 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.9 packs five PBTable tables into one pak:
+v2.10 packs six PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
@@ -11,10 +11,12 @@ v2.9 packs five PBTable tables into one pak:
   * Runtime/ConsumeDesc.data       — 龙膏 2012 增加六种酒的附加效果
   * NoneRuntime/FUStBuffDesc-Item.data — 拆出缓回、回蓝、元气及移速
 
+  * Runtime/ItemDesc.data and Localization/Game/zh/Game.locres — 龙膏说明
+
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Round-trip the three equipment baselines and check retail wine table hashes.
-  2. Encode the three JSON sources and derive the two wine tables from orig/.
-  3. Pack the staged tables into dist/<pakName>.pak with b1pak.py (mount = PBTable/).
+  2. Encode the three JSON sources and derive the wine tables and Chinese descriptions from orig/.
+  3. Pack the staged tables into dist/<pakName>.pak with b1pak.py (mount = b1/Content/).
   4. Read every file back from the pak and compare it with the staged bytes (b1pak.py check).
 Finally each table diff (orig -> new) and SHA-256 hashes are printed.
 
@@ -36,6 +38,7 @@ import equipdesc   # noqa: E402  (same folder)
 import equipattr  # noqa: E402  (same folder)
 import fustsuit    # noqa: E402  (same folder)
 import loong_balm
+import loong_balm_text
 
 ORIG = ROOT / "orig"
 SRC = ROOT / "src"
@@ -43,11 +46,9 @@ DIST = ROOT / "dist"
 STAGE = DIST / "_stage"
 B1PAK = SCRIPTS / "b1pak.py"
 
-# Mount at PBTable/ and mirror each retail chunk's logical path:
-#   ../../../b1/Content/00Main/PBTable/NoneRuntime/FUStSuitDesc.data
-#   ../../../b1/Content/00Main/PBTable/Runtime/EquipAttrDesc.data
-#   ../../../b1/Content/00Main/PBTable/Runtime/EquipDesc.data
-PAK_MOUNT = "../../../b1/Content/00Main/PBTable/"
+# Both the gameplay tables and the localization resource are below Content/.
+PAK_MOUNT = "../../../b1/Content/"
+TABLE_PREFIX = "00Main/PBTable/"
 
 TABLES = [
     {
@@ -170,12 +171,14 @@ def main() -> int:
             fail(f"{json_path.relative_to(ROOT)} does not decode back to its JSON source")
         models[table["name"]] = model
         stage_bytes[table["name"]] = data
-        files.append(f"{table['entry']}={stage_path}")
+        files.append(f"{TABLE_PREFIX}{table['entry']}={stage_path}")
         print(f"    OK: {table['game_path']} -> {len(data)} bytes (decodes back to JSON source)")
 
     wine = loong_balm.build(ORIG)
-    for entry, data in wine.items():
-        stage_path = STAGE / "b1/Content/00Main/PBTable" / entry
+    extra = {TABLE_PREFIX + name: data for name, data in wine.items()}
+    extra.update(loong_balm_text.build(ORIG))
+    for entry, data in extra.items():
+        stage_path = STAGE / "b1/Content" / entry
         stage_path.parent.mkdir(parents=True, exist_ok=True)
         stage_path.write_bytes(data)
         files.append(f"{entry}={stage_path}")
@@ -184,10 +187,10 @@ def main() -> int:
     # 3. pack ---------------------------------------------------------------------
     print("[3/4] pack")
     print(f"    mount: {PAK_MOUNT}")
-    for table in TABLES:
-        print(f"    entry: {table['entry']}")
-    for entry in wine:
-        print(f"    entry: {entry}")
+    # Group by directory, preserving the original order inside each folder.
+    files.sort(key=lambda spec: spec.partition("=")[0].rpartition("/")[0])
+    for spec in files:
+        print(f"    entry: {spec.partition('=')[0]}")
     run([str(B1PAK), "pack", str(candidate), PAK_MOUNT, *files], "packing failed")
     if not candidate.exists() or candidate.stat().st_size == 0:
         fail("pak was not created")
@@ -224,7 +227,7 @@ def main() -> int:
         new_bytes = stage_bytes[table["name"]]
         print(f"  orig/{table['name']}.data   {len(orig_bytes)} bytes  sha256 {sha256(orig_bytes)}")
         print(f"  stage {table['entry']}   {len(new_bytes)} bytes  sha256 {sha256(new_bytes)}")
-    for entry, data in wine.items():
+    for entry, data in extra.items():
         print(f"  stage {entry}   {len(data)} bytes  sha256 {sha256(data)}")
     pak_bytes = pak.read_bytes()
     print(f"  dist/{pak.name}  {len(pak_bytes)} bytes  sha256 {sha256(pak_bytes)}")

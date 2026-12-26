@@ -1,8 +1,10 @@
 # 超级大圣 · Super Dasheng
 
-**v2.9**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**numeric-long**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-龙膏并入另外六种酒的附加效果。保留 30% 即时回血、下一击加成与四个自由槽。排除苦酒、千日醉和固定泡酒物。
+试写龙膏详情与 HUD 数值长稿。首份说明构建，仅供预览。
+
+> 开发试作，仅供历史复现。正式交付以带版本号的提交为准。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 
