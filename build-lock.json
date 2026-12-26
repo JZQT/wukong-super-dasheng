@@ -1,5 +1,5 @@
 {
-  "revision": "v2.10.1",
+  "revision": "v2.10.2",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
@@ -7,13 +7,14 @@
     "EquipAttrDesc.data": "078553574a4bff307e4e1e45f40f71282507d16eacf5f08b1b92e2ee3fafd85b",
     "EquipDesc.data": "f548ad408eb463d55bfd04c49b4206fd4b062bb6653194ad2d796373ceb50ef5",
     "FUStBuffDesc-Item.data": "79a2ace931c9f1ba65f83c43f6e831ece15364caab63ba55f9c021795294f4a4",
+    "FUStBuffIconDesc.data": "bba50595883e99252540f1c998151a6c74259131e5bbde140a58bf629ae2a5a8",
     "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe",
     "Game.locres": "3a581cea320f36056d5fa5176c7b04d4d3d64a492fe6afa95e0437ac4345b830",
     "ItemDesc.data": "fd3853a54728893dd3bc7594fb741916d164d2fa0b98023084b20a731da20cd1"
   },
   "output": {
     "name": "super_dasheng_1_P.pak",
-    "bytes": 2930636,
-    "sha256": "8ea1de7e8d41d83a4f60b3ad571fcf0090cb563d83bfddbc8c3665b57bce780f"
+    "bytes": 2935156,
+    "sha256": "18d1e98b3d078ef7834f59921f7e918507ae6e9cd4b84217c0a0179c7dd75ac1"
   }
 }

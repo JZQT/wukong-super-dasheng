@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.10.1**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng_1_P.pak`
+**v2.10.2**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng_1_P.pak`
 
-提高主包加载优先级。改名为 super_dasheng_1_P.pak，修复官方更新后部分酒效和文字未加载的问题。包内数据不变。
+补齐龙膏移速与下一击增攻图标。增加两条状态栏映射，保留原有的酒效与数值。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

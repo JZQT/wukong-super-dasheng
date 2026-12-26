@@ -8,9 +8,11 @@ from equipdesc import _fields, _ld, _vi
 
 CONSUME = "Runtime/ConsumeDesc.data"
 BUFFS = "NoneRuntime/FUStBuffDesc-Item.data"
+ICONS = "NoneRuntime/FUStBuffIconDesc.data"
 BASELINES = {
     CONSUME: "74c48d7c0395bfa80e0761d0affcf9ee7bf2c72072c7541206be63f397c1c336",
     BUFFS: "79a2ace931c9f1ba65f83c43f6e831ece15364caab63ba55f9c021795294f4a4",
+    ICONS: "bba50595883e99252540f1c998151a6c74259131e5bbde140a58bf629ae2a5a8",
 }
 
 
@@ -82,4 +84,16 @@ def build(orig: Path) -> dict[str, bytes]:
     data = raw[CONSUME].replace(_ld(1, original), _ld(1, patched), 1)
     if _rows(data) != {**items, 2012: patched}:
         raise ValueError("Unexpected changes outside Loong Balm")
-    return {CONSUME: data, BUFFS: updated}
+    # Copy HUD mappings only. Never attach the donor buffs themselves.
+    # The shared second speed component (2816) stays unmarked.
+    icons = _rows(raw[ICONS])
+    icon_data = raw[ICONS]
+    for target, source, icon in ((92104, 92009, 3004), (92012, 96029, 1030)):
+        donor = icons[source]
+        if target in icons or _fields(donor) != [(1, 0, source), (2, 0, icon), (3, 2, b"Guard")]:
+            raise ValueError(f"Unexpected HUD mapping for {source} -> {target}")
+        icons[target] = _vi(1, target) + donor[len(_vi(1, source)):]
+        icon_data += _ld(1, icons[target])
+    if _rows(icon_data) != icons:
+        raise ValueError("Unexpected HUD mapping change")
+    return {CONSUME: data, BUFFS: updated, ICONS: icon_data}

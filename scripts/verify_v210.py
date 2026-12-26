@@ -1,4 +1,4 @@
-"""Offline v2.10.1 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.10.2 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
 import json
@@ -11,11 +11,11 @@ from equipdesc import _fields
 from verify_v29 import BUFF, CONSUME, ROOT, V28, check, rows, verify_buffs, verify_consume
 
 DIST = ROOT / "dist/super_dasheng_1_P.pak"
-V210_SHA = "8ea1de7e8d41d83a4f60b3ad571fcf0090cb563d83bfddbc8c3665b57bce780f"
 
 MOUNT = "../../../b1/Content/"
 PB = "00Main/PBTable/"
 ITEM = PB + "Runtime/ItemDesc.data"
+ICONS = PB + "NoneRuntime/FUStBuffIconDesc.data"
 ZH = "Localization/Game/zh/Game.locres"
 V29 = {
     **V28,
@@ -23,10 +23,12 @@ V29 = {
     BUFF: "db997ad21c22b46503653393554f925c2602cf1e3c8f8830fc57594bc70e54a2",
 }
 RETAIL = {
+    ICONS: "bba50595883e99252540f1c998151a6c74259131e5bbde140a58bf629ae2a5a8",
     ITEM: "fd3853a54728893dd3bc7594fb741916d164d2fa0b98023084b20a731da20cd1",
     ZH: "3a581cea320f36056d5fa5176c7b04d4d3d64a492fe6afa95e0437ac4345b830",
 }
 RELEASE = {
+    ICONS: "2cabcdd53daee526ee073d8ddcb27bfb8b354c51b3a08396945effea5a1f6406",
     ITEM: "7f0f85a7a05211dca7cc338084b9dfb3c079d732b7f4266c10370264d1510158",
     ZH: "892979a331f0b4ef79c88112b44b11c3e5720cceefb03cc661154089b62093ec",
 }
@@ -54,7 +56,6 @@ def main():
     config = json.loads((ROOT / "mod.json").read_text(encoding="utf-8-sig"))
     check(config["pakName"] + ".pak" == DIST.name, "Patch priority filename mismatch")
     raw = DIST.read_bytes()
-    check(digest(raw) == V210_SHA, "This update must preserve the exact v2.10 payload")
     if installed is not None:
         check(installed.name == DIST.name, "Wrong patch filename")
         check(not installed.with_name("super_dasheng.pak").exists(), "Old pak still present")
@@ -63,18 +64,28 @@ def main():
     target = installed or DIST
     version, mount, entries = b1pak.list_pak(target, None)
     expected = {PB + k for k in V29} | set(RELEASE)
-    check(version == 11 and mount == MOUNT and len(entries) == 7, "Unexpected pak layout")
+    check(version == 11 and mount == MOUNT and len(entries) == 8, "Unexpected pak layout")
     check({e[5] for e in entries} == {MOUNT + k for k in expected}, "Unexpected members")
     data = {e[5][len(MOUNT):]: b1pak.read_file(target, e, None, None) for e in entries}
     for k, sha in V29.items():
         check(digest(data[PB + k]) == sha, f"v2.9 table changed: {k}")
-    print("PASS: seven members, all five v2.9 tables byte-identical")
+    print("PASS: eight members, all five v2.9 tables byte-identical")
     verify_consume(data[PB + CONSUME])
     verify_buffs(data[PB + BUFF])
     original = {k: (ROOT / "orig" / Path(k).name).read_bytes() for k in RETAIL}
     for k, sha in RETAIL.items():
         check(digest(original[k]) == sha, f"Wrong retail baseline: {k}")
     verify_items(original[ITEM], data[ITEM])
+    old_icons, icons = rows(original[ICONS]), rows(data[ICONS])
+    check(data[ICONS].startswith(original[ICONS]) and len(old_icons) == 275,
+          "Retail HUD mappings changed")
+    check(set(icons) - set(old_icons) == {92104, 92012} and 2816 not in icons,
+          "Unexpected or duplicate icon assignment")
+    check(_fields(icons[92104])[1:] == _fields(icons[92009])[1:] ==
+          [(2, 0, 3004), (3, 2, b"Guard")], "Wrong movement speed icon")
+    check(_fields(icons[92012])[1:] == _fields(icons[96029])[1:] ==
+          [(2, 0, 1030), (3, 2, b"Guard")], "Wrong attack icon")
+    print("PASS: 275 original HUD rows retained, speed 92104 -> 3004, attack 92012 -> 1030")
     for k, sha in RELEASE.items():
         check(digest(data[k]) == sha, f"Unexpected v2.10 content: {k}")
     print("PASS: retail and release ItemDesc and zh/Game.locres hashes")
