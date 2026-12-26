@@ -3,8 +3,8 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The output file name comes from mod.json's "pakName" (currently super_dasheng.pak).
-v2.7 packs three PBTable tables into one pak:
-  * NoneRuntime/FUStSuitDesc.data  — 大圣套 / 行者套 / 金身套 / 玄铁套 四套合一
+v2.8 packs three PBTable tables into one pak:
+  * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
                                      锁子黄金甲 12002「疾奔时可饮酒」

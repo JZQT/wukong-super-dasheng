@@ -1,8 +1,8 @@
 # 超级大圣 · Super Dasheng
 
-**v2.7**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
+**v2.8**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng.pak`
 
-将疾奔饮酒放回锁子黄金甲。保留头冠的闪身效果。
+加入凡品大圣套「心灵福至」。神珍四件根据已解锁的根器天赋提升防御，五套共十条词条。
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包校验值](releases.sha256) · [原有构建脚本](scripts/build.py)
 

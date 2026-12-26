@@ -1,11 +1,12 @@
 // Independent validator for FUStSuitDesc.data, using the game's own BtlB1 protobuf classes
 // (GSE.ProtobufDB.dll + Google.Protobuf.dll + their System.Memory dependencies).
 //
-//   GseSuitCheck.exe <table.data> [more.data ...]              dump suits 4, 10, 18 and 20
-//   GseSuitCheck.exe --expect-4sets <orig.data> <new.data>     verify the patch semantically
+//   GseSuitCheck.exe <table.data> [more.data ...]              dump donor and target suits
+//   GseSuitCheck.exe --expect-5sets <orig.data> <new.data>     verify v2.8
+//   GseSuitCheck.exe --expect-4sets <orig.data> <new.data>     verify v2.1 to v2.7
 //
-// The patch adds the set bonuses of 行者套 (id=4), 金身套 (id=10) and 玄铁套 (id=18)
-// to 大圣套 (id=20).  The expected 7 appended entries are derived from the original
+// The patch adds 行者套 (4), 金身套 (10), 玄铁套 (18), and 凡品大圣套 (5)
+// to 神珍大圣套 (20). The expected entries are derived from the original
 // retail table itself and ordered the same way fustsuit.build_patch() orders them
 // (stable sort by TriggerNum; 行者套's red-quality talent 900421 goes on 4 pieces).
 using System;
@@ -20,14 +21,14 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
-        if (args.Length == 3 && args[0] == "--expect-4sets")
+        if (args.Length == 3 && (args[0] == "--expect-4sets" || args[0] == "--expect-5sets"))
         {
-            return ExpectFourSets(args[1], args[2]);
+            return ExpectSets(args[1], args[2], args[0] == "--expect-5sets");
         }
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: GseSuitCheck.exe <FUStSuitDesc.data> [more.data ...]");
-            Console.Error.WriteLine("       GseSuitCheck.exe --expect-4sets <orig.data> <new.data>");
+            Console.Error.WriteLine("       GseSuitCheck.exe --expect-5sets <orig.data> <new.data>");
             return 2;
         }
         foreach (string path in args)
@@ -50,7 +51,7 @@ internal static class Program
         Console.WriteLine("  suits=" + table.List.Count + " bytes=" + bytes.Length);
         foreach (FUStSuitDesc s in table.List)
         {
-            if (s.ID == 20 || s.ID == 4 || s.ID == 10 || s.ID == 18)
+            if (s.ID == 20 || s.ID == 4 || s.ID == 5 || s.ID == 10 || s.ID == 18)
             {
                 Console.WriteLine("  suit " + s.ID + " name=" + s.SuitName + " tag=" + s.LocalizationTag
                     + " infos=" + s.SuitInfo.Count
@@ -112,7 +113,7 @@ internal static class Program
         return e;
     }
 
-    private static int ExpectFourSets(string origPath, string newPath)
+    private static int ExpectSets(string origPath, string newPath, bool includeCommon)
     {
         TBFUStSuitDesc orig = Parse(origPath);
         TBFUStSuitDesc neu = Parse(newPath);
@@ -127,6 +128,27 @@ internal static class Program
         FUStSuitDesc src4 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 4; });
         FUStSuitDesc src10 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 10; });
         FUStSuitDesc src18 = orig.List.First(delegate(FUStSuitDesc s) { return s.ID == 18; });
+        List<FUStSuitInfo> expected = new List<FUStSuitInfo>
+        {
+            ExpectCopy(src4, 900411, 2),
+            ExpectCopy(src10, 901011, 2),
+            ExpectCopy(src18, 901811, 2),
+            ExpectCopy(src4, 900412, 4),
+            ExpectRedTalent(src4, 4),
+            ExpectCopy(src10, 901012, 4),
+            ExpectCopy(src18, 901812, 4),
+        };
+        if (includeCommon)
+        {
+            FUStSuitDesc src5 = orig.List.Single(s => s.ID == 5);
+            FUStSuitInfo defense = src5.SuitInfo.Single();
+            if (defense.SuitEffectID != 900511 || defense.TriggerNum != 4)
+            {
+                Console.WriteLine("FAIL: unexpected retail bonus for suit 5");
+                return 1;
+            }
+            expected.Add(defense);
+        }
 
         foreach (FUStSuitDesc os in orig.List)
         {
@@ -151,7 +173,7 @@ internal static class Program
                 continue;
             }
 
-            // --- suit 20: only SuitInfo gets 7 appended entries, everything else stays ---------
+            // Only SuitInfo on suit 20 may change.
             bool sameOther = os.SuitName == ns.SuitName && os.LocalizationTag == ns.LocalizationTag && SameRed(os.RedQualityInfo, ns.RedQualityInfo);
             if (!sameOther)
             {
@@ -159,9 +181,9 @@ internal static class Program
                 ok = false;
             }
             int n0 = os.SuitInfo.Count;
-            if (ns.SuitInfo.Count != n0 + 7)
+            if (ns.SuitInfo.Count != n0 + expected.Count)
             {
-                Console.WriteLine("FAIL: suit 20 SuitInfo count " + n0 + " -> " + ns.SuitInfo.Count + ", expected " + (n0 + 7));
+                Console.WriteLine("FAIL: suit 20 SuitInfo count " + n0 + " -> " + ns.SuitInfo.Count + ", expected " + (n0 + expected.Count));
                 ok = false;
                 continue;
             }
@@ -176,30 +198,16 @@ internal static class Program
                 ok = false;
             }
 
-            // expected additions, derived from 行者套 (suit 4), 金身套 (suit 10) and 玄铁套 (suit 18)
-            // in the retail table itself, in the order build_patch() appends them:
-            //   TriggerNum 2: 900411 (行者), 901011 (金身), 901811 (玄铁)
-            //   TriggerNum 4: 900412 (行者), 900421 (行者红品), 901012 (金身), 901812 (玄铁)
-            FUStSuitInfo[] expected = new FUStSuitInfo[]
-            {
-                ExpectCopy(src4, 900411, 2),
-                ExpectCopy(src10, 901011, 2),
-                ExpectCopy(src18, 901811, 2),
-                ExpectCopy(src4, 900412, 4),
-                ExpectRedTalent(src4, 4),
-                ExpectCopy(src10, 901012, 4),
-                ExpectCopy(src18, 901812, 4),
-            };
-            for (int i = 0; i < expected.Length; i++)
+            for (int i = 0; i < expected.Count; i++)
             {
                 if (!SameInfo(ns.SuitInfo[n0 + i], expected[i]))
                 {
                     Console.WriteLine("FAIL: appended entry #" + (i + 1) + " (effect " + expected[i].SuitEffectID
-                        + ", trigger " + expected[i].TriggerNum + ") does not match the expected copy of suit 4/10/18 data");
+                        + ", trigger " + expected[i].TriggerNum + ") differs from the expected source");
                     ok = false;
                 }
             }
-            // the 9 entries must be 9 distinct effects (no duplicate effect ids)
+            // All effect IDs must be distinct.
             HashSet<int> effects = new HashSet<int>();
             foreach (FUStSuitInfo i in ns.SuitInfo)
             {
@@ -224,7 +232,7 @@ internal static class Program
             ok = false;
         }
 
-        Console.WriteLine(ok ? "PASS: all suits except id=20 are identical; id=20 kept its 2 entries and gained exactly the 7 expected entries copied from suits 4/10/18 (4 sets total)" : "FAILED");
+        Console.WriteLine(ok ? "PASS: only suit 20 changed, keeping its original entries and gaining " + expected.Count + " verified effects" : "FAILED");
         return ok ? 0 : 1;
     }
 }

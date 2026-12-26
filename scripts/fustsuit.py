@@ -45,12 +45,13 @@ TARGET_SUIT_ID = 20    # 试比天高 —— 神珍大圣套（凤翅紫金冠 /
 #   4  日行千里（行者套）
 #   10 借假修真（金身套）
 #   18 铜心铁胆（玄铁套）
-SOURCE_SUIT_IDS = (4, 10, 18)
+#   5  心灵福至（凡品大圣套，排在末尾以保留 v2.7 的九条词条顺序）
+SOURCE_SUIT_IDS = (4, 10, 18, 5)
 # 源套装原有的套装效果沿用其原激活件数；需要特殊映射的写在这里（当前无需覆盖）。
 TRIGGER_OVERRIDES = {900411: 2, 900412: 4}
 # 行者套的神珍（红品）词条 900421 没有激活件数；这里把它挂在 4 件上：
 # 4 件行者披挂即可凑齐行者套，对应到大圣套即“四件大圣披挂”（4 件时已生效；5 件含金箍棒同样生效）。
-# 金身套、玄铁套的 RedQualityInfo 在零售表里为空，没有红品词条可搬。
+# 金身套、玄铁套和凡品大圣套的 RedQualityInfo 为空。
 RED_TALENT_TRIGGER = 4
 
 
@@ -270,14 +271,14 @@ def find_suit(model: dict, suit_id: int) -> dict:
 
 
 def build_patch(base: dict) -> dict:
-    """Return a copy of `base` with 行者套 + 金身套 + 玄铁套's set bonuses added to 大圣套.
+    """Copy the bonuses of 行者套、金身套、玄铁套 and 凡品大圣套 onto 神珍大圣套.
 
     Every SuitInfo entry of the source suits is copied verbatim (including any
     AttrEffectID if a future game build adds one), keeping the source trigger
     count unless TRIGGER_OVERRIDES says otherwise.  A source suit's
     RedQualityInfo talent is carried over as a normal SuitInfo entry at
-    RED_TALENT_TRIGGER; suits without one (金身套 id=10, 玄铁套 id=18 in the
-    retail table) contribute only their SuitInfo entries.  New entries are
+    RED_TALENT_TRIGGER; suits without one contribute only their SuitInfo entries.
+    New entries are
     stably ordered by TriggerNum so the tooltip lists the 2-piece bonuses
     together, then the 4-piece ones.
     """
