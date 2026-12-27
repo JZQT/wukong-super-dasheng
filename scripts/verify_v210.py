@@ -1,4 +1,4 @@
-"""Offline v2.11 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.12 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
 import json
@@ -31,7 +31,7 @@ RETAIL = {
 }
 RELEASE = {
     ICONS: "2cabcdd53daee526ee073d8ddcb27bfb8b354c51b3a08396945effea5a1f6406",
-    ITEM: "7f0f85a7a05211dca7cc338084b9dfb3c079d732b7f4266c10370264d1510158",
+    ITEM: "35b8160f204b36a6a3f12da170df6d3a5f8088f040e79e99de5666388bce9653",
     ZH: "892979a331f0b4ef79c88112b44b11c3e5720cceefb03cc661154089b62093ec",
 }
 
@@ -57,12 +57,27 @@ def verify_equipment(raw):
 def verify_items(before, after):
     old, new = rows(before), rows(after)
     check(len(old) == 952 and list(new) == list(old), "ItemDesc IDs/order")
-    check([k for k in old if old[k] != new[k]] == [2012], "Unexpected ItemDesc changes")
+    # Check against a fixed roster, independent of the builder's ConsumeType filter.
+    medicines = {
+        1: (2210, 2211, 2213, 2215, 2245, 2251),
+        3: (2207, 2236, 2253, 2254),
+        6: (2218, 2221, 2224, 2230, 2234, 2252),
+        9: (2204, 2205, 2206, 2208, 2227, 2247),
+    }
+    ids = {i for group in medicines.values() for i in group}
+    check({i for i in old if old[i] != new[i]} == ids | {2012}, "Unexpected ItemDesc changes")
+    for limit, group in medicines.items():
+        for i in group:
+            fields = _fields(old[i])
+            check(fields.count((7, 0, limit)) == 1, f"Unexpected CarryMax for {i}")
+            fields[fields.index((7, 0, limit))] = (7, 0, 10 * limit)
+            check(_fields(new[i]) == fields, f"Unexpected medicine change for {i}")
+    print("PASS: only CarryMax changed for 22 medicines (10/30/60/90)")
     a, b = _fields(old[2012]), _fields(new[2012])
     check([(n, w) for n, w, _ in a] == [(n, w) for n, w, _ in b], "2012 field layout")
     changed = [(n, w) for (n, w, v), (_, _, u) in zip(a, b) if v != u]
     check(changed == [(15, 2), (24, 2)], f"Unexpected 2012 fields: {changed}")
-    print("PASS: 952 items, only 2012 EffectDesc and HudEffectDesc changed")
+    print("PASS: Loong Balm descriptions and 22 medicines changed, 929 other items intact")
 
 
 def main():
@@ -106,7 +121,7 @@ def main():
           [(2, 0, 1030), (3, 2, b"Guard")], "Wrong attack icon")
     print("PASS: 275 original HUD rows retained, speed 92104 -> 3004, attack 92012 -> 1030")
     for k, sha in RELEASE.items():
-        check(digest(data[k]) == sha, f"Unexpected v2.10 content: {k}")
+        check(digest(data[k]) == sha, f"Unexpected release content: {k}")
     print("PASS: retail and release ItemDesc and zh/Game.locres hashes")
     print("PASS:", DIST, len(raw), digest(raw))
 

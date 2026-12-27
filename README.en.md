@@ -6,7 +6,7 @@ A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King ar
 
 **[Download the latest PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)** · [Latest release](https://github.com/JZQT/wukong-super-dasheng/releases/latest) · [All versions](https://github.com/JZQT/wukong-super-dasheng/releases)
 
-**v2.11** · PC (Steam) · Game build **1.0.21.23831**
+**v2.12** · PC (Steam) · Game build **1.0.21.23831**
 
 Install only `super_dasheng_1_P.pak`. You can skip the source code and earlier releases. You still need to obtain the armor, gourd, and drink in the game.
 
@@ -71,6 +71,12 @@ Each sip of **Loong Balm** instantly restores 30% of your maximum Health and boo
 
 The other drinks’ base healing does not stack with Loong Balm’s instant heal. Sour Wine and A Thousand Days Inebriation are excluded.
 
+## Medicines
+
+**You can carry ten times as many of each of the 22 consumable medicines.** The original limits of 1, 3, 6, and 9 increase to 10, 30, 60, and 90 respectively.
+
+You still need to obtain the medicines yourself. If you have some in storage, rest at a Keeper’s Shrine and check your inventory. Medicine effects, crafting costs, and permanent stat upgrades are unchanged.
+
 ## FAQ
 
 **Why do I see buff icons for Loong Balm but none for the bracers or boots?**
@@ -79,7 +85,7 @@ Loong Balm has icons for its movement speed and next-attack buffs. The two armor
 
 **Some effects are missing. What should I check?**
 
-Check the PAK filename, folder, and Steam launch option first. Then temporarily move other mods that change armor, set bonuses, gourds, or drinks out of the game directory. Mods that edit the same data tables can overwrite each other. The Simplified Chinese text can also conflict with translation mods. An unchanged English tooltip alone does not mean the mod failed to load.
+Check the PAK filename, folder, and Steam launch option first. Then temporarily move other mods that change armor, set bonuses, gourds, drinks, or medicines out of the game directory. Another mod that edits the item table can override both the medicine limits and Loong Balm’s description. The Simplified Chinese text can also conflict with translation mods. An unchanged English tooltip alone does not mean the mod failed to load.
 
 **How do I uninstall or roll back?**
 
@@ -87,6 +93,6 @@ Close the game and move `super_dasheng_1_P.pak` out of the game directory. Remov
 
 ---
 
-Values are taken from the v2.11 configuration. The new bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
+Values are taken from the v2.12 configuration. Restocking and using medicines beyond the original limits, the bracer and boot effects, and Worryfree Brew’s low-Health bonus still need in-game confirmation.
 
 [Changelog (Chinese)](CHANGELOG.md) · [SHA-256 checksums](releases.sha256) · [Build and verification guide (Chinese)](BUILDING.md)
