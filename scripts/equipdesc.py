@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""EquipDesc.data codec + Dasheng unique-effect patch (v2.7).
+"""EquipDesc.data codec + Dasheng unique-effect patch (v2.11).
 
 EquipDesc.data (Black Myth: Wukong 1.0.21.23831, Runtime table) is a bare
 protobuf message.  No .proto is shipped; the wire layout verified against all
@@ -28,7 +28,7 @@ The wire only uses varint and UTF-8 string fields; every retail row has its
 field numbers in ascending order.
 
 Each equipment row has at most ONE EquipEffectID (108 retail rows carry f13,
-none carries it twice).  Both 神珍大圣 head and body have NO unique effect in
+none carries it twice).  All four 神珍大圣 pieces have NO unique effect in
 the retail table.  Version history of this patch:
 
   v2.4  12001 凤翅紫金冠 += 行者头效果 900401 / "疾奔时可饮酒"
@@ -36,6 +36,8 @@ the retail table.  Version history of this patch:
   v2.6  per user request: REMOVE 疾奔时可饮酒 from 12001, MOVE 闭眼禅 onto
         12001 凤翅紫金冠, and restore 12002 锁子黄金甲 to the retail row.
   v2.7  12002 锁子黄金甲 gains 行者戒箍's 疾奔时可饮酒. Keep 12001 as in v2.6.
+  v2.11 12003 点翠飞龙釬 gains 神珍赭黄臂甲's 900623. 12004 藕丝步云履 gains
+        神珍锦鳞战袍's 900332. Keep both earlier effects unchanged.
 
   12001 凤翅紫金冠 (神珍大圣头冠)
     f13 = 907007  (眼罩 / 闭眼禅; TalentSDesc 907007 -> f6='1093')
@@ -95,6 +97,26 @@ PATCH_TARGETS = (
         "source_id": 10401,
         "source_name": "行者戒箍",
         "source": "行者戒箍 10401 / TalentSDesc 900401 → PassiveSkillID 90401",
+    },
+    {
+        "row_id": 12003,
+        "row_name": "点翠飞龙釬",
+        "slot": "臂甲",
+        "effect_id": 900623,
+        "effect_text": "每消耗一段积攒的棍势，少时内少许增加<EquipDetail_LegendDesc_KW>暴击率</>",
+        "source_id": 10623,
+        "source_name": "赭黄臂甲",
+        "source": "神珍赭黄臂甲 10623 / TalentSDesc 900623",
+    },
+    {
+        "row_id": 12004,
+        "row_name": "藕丝步云履",
+        "slot": "腿甲",
+        "effect_id": 900332,
+        "effect_text": "生命不足时，缓缓恢复些微生命，若在水中，效果较大增强",
+        "source_id": 10342,
+        "source_name": "锦鳞战袍",
+        "source": "神珍锦鳞战袍 10342 / TalentSDesc 900332",
     },
 )
 

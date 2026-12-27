@@ -1,4 +1,4 @@
-"""Offline v2.10.2 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.11 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import b1pak
+import equipdesc
 from equipdesc import _fields
 from verify_v29 import BUFF, CONSUME, ROOT, V28, check, rows, verify_buffs, verify_consume
 
@@ -14,6 +15,7 @@ DIST = ROOT / "dist/super_dasheng_1_P.pak"
 
 MOUNT = "../../../b1/Content/"
 PB = "00Main/PBTable/"
+EQUIP = "Runtime/EquipDesc.data"
 ITEM = PB + "Runtime/ItemDesc.data"
 ICONS = PB + "NoneRuntime/FUStBuffIconDesc.data"
 ZH = "Localization/Game/zh/Game.locres"
@@ -36,6 +38,20 @@ RELEASE = {
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def verify_equipment(raw):
+    model = equipdesc.decode(raw)
+    check(equipdesc.encode(model) == raw, "EquipDesc round-trip mismatch")
+    for target, donor, effect in ((12003, 10623, 900623), (12004, 10342, 900332)):
+        row = equipdesc.find_row(model, target)
+        dst = equipdesc.field_map(row, strict=True)
+        src = equipdesc.field_map(equipdesc.find_row(model, donor), strict=True)
+        check(dst[11] == 20 and dst[13] == effect == src[13] and dst[14] == src[14],
+              f"Wrong suit, effect or description on {target}")
+        row["Fields"] = [f for f in row["Fields"] if f[0] not in (13, 14)]
+    check(digest(equipdesc.encode(model)) == V28[EQUIP], "Unexpected EquipDesc changes")
+    print("PASS: only 12003 and 12004 gained the original donor effects and descriptions")
 
 
 def verify_items(before, after):
@@ -68,8 +84,11 @@ def main():
     check({e[5] for e in entries} == {MOUNT + k for k in expected}, "Unexpected members")
     data = {e[5][len(MOUNT):]: b1pak.read_file(target, e, None, None) for e in entries}
     for k, sha in V29.items():
-        check(digest(data[PB + k]) == sha, f"v2.9 table changed: {k}")
-    print("PASS: eight members, all five v2.9 tables byte-identical")
+        if k == EQUIP:
+            verify_equipment(data[PB + k])
+        else:
+            check(digest(data[PB + k]) == sha, f"v2.9 table changed: {k}")
+    print("PASS: eight members, four other v2.9 tables byte-identical")
     verify_consume(data[PB + CONSUME])
     verify_buffs(data[PB + BUFF])
     original = {k: (ROOT / "orig" / Path(k).name).read_bytes() for k in RETAIL}

@@ -3,11 +3,13 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The patch suffix on super_dasheng_1_P.pak raises its priority over the retail update.
-v2.10.2 packs seven PBTable tables and simplified Chinese strings into one pak:
+v2.11 packs seven PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
                                      锁子黄金甲 12002「疾奔时可饮酒」
+                                     点翠飞龙釬 12003「消耗积攒的棍势增加暴击率」
+                                     藕丝步云履 12004「生命不足时缓回，水中增强」
   * Runtime/ConsumeDesc.data       — 龙膏 2012 增加六种酒的附加效果
   * NoneRuntime/FUStBuffDesc-Item.data — 拆出缓回、回蓝、元气及移速
   * NoneRuntime/FUStBuffIconDesc.data — 龙膏的移动速度及下一击攻击增益图标
