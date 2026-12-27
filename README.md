@@ -1,6 +1,6 @@
 # 超级大圣 · Super Dasheng
 
-**v2.11**　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng_1_P.pak`
+**v2.11**　·　[15 个正式版本与 4 次试作](CHANGELOG.md)　·　《黑神话：悟空》 1.0.21.23831　·　`super_dasheng_1_P.pak`
 
 为点翠飞龙釬和藕丝步云履补齐独门妙用。消耗已积攒的棍势后提高暴击率。低生命时自动缓回，水中增强。只新增两件装备的效果编号和说明。
 
@@ -24,6 +24,8 @@
 
 ### 推荐审阅顺序
 
+查看各版差异时，可用 `git diff v2.10.2 v2.11 -- scripts/equipdesc.py` 核对最近两件独门妙用，或用 `git diff v2.9 v2.10 -- scripts/` 追踪龙膏中文说明的引入。
+
 1. [套装](scripts/fustsuit.py) · [葫芦](scripts/equipattr.py) · [披挂](scripts/equipdesc.py)　核对套装激活件数、容量及独门妙用来源。
 2. [龙膏效果](scripts/loong_balm.py) · [中文说明](scripts/loong_balm_text.py)　查看如何移除其他酒的首次回血，保留各自的附加效果。
 3. [离线校验](scripts/verify_v210.py)　确认最近一版只给臂甲和腿甲增加效果与说明。两件新增独门妙用和无忧醑的危急回血仍待实机核对。
@@ -43,7 +45,7 @@ python -I rebuild.py --check
 python -I rebuild.py
 ```
 
-输入文件缺失或版本不一致时会在构建前停止。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
+输入文件缺失或版本不一致时会在构建前停止。当前正式版共需 8 个原版文件。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
 
 ## 复核历史
 
@@ -64,4 +66,3 @@ python -I tools/check_history.py --tags
 - `rebuild.py`、`tools/check_history.py`、清单及本说明由归档时补充。`build-lock.json` 和正式版哈希用于核对构建产物，不能代替游戏内实测。
 - 本库仅追踪超级大圣主包。单独试验过的干和烧包没有并入主包历史。原版表、生成的完整 JSON、游戏资源、成品 PAK、存档及本机配置不入库。
 - `scripts/b1pak.py` 使用 Kintaro 的 MIT 授权，见 [独立许可证](scripts/LICENSE.b1pak.txt)。此许可仅指对应工具。游戏及相关素材权利归原权利人所有。
-
