@@ -1,5 +1,7 @@
 # 超级大圣 · Super Dasheng
 
+[![简体中文 · CN](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-CN-c23b32?labelColor=353942)](README.md "简体中文") [![English · EN](https://img.shields.io/badge/English-EN-2166aa?labelColor=353942)](README.en.md "English")
+
 《黑神话：悟空》单机 Mod。穿齐神珍大圣套，疾奔时就能叠攻击、攒棍势，还能边跑边喝酒。青田葫芦能装五口，龙膏一口兼有七种酒效，四个泡酒物槽位照样自由搭配。
 
 **[直接下载最新版 PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)**　·　[最新版说明](https://github.com/JZQT/wukong-super-dasheng/releases/latest)　·　[历史版本](https://github.com/JZQT/wukong-super-dasheng/releases)
