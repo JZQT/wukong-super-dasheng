@@ -1,0 +1,26 @@
+# Only source code, metadata and documentation belong in this repository.
+/orig/
+/src/
+/dist/
+/_backup/
+/_research/
+*.pak
+*.data
+*.locres
+*.uasset
+*.uexp
+*.dll
+*.exe
+*.sav
+*.vdf
+*.log
+*.jsonl
+*.zstd
+*.zip
+*.bundle
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.vscode/
+.idea/
