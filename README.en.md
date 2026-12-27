@@ -2,7 +2,7 @@
 
 [![简体中文 · CN](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-CN-c23b32?labelColor=353942)](README.md "简体中文") [![English · EN](https://img.shields.io/badge/English-EN-2166aa?labelColor=353942)](README.en.md "English")
 
-A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King armor to build Focus, stack damage, and drink from your gourd while sprinting. The Qing-Tian Gourd holds five sips, and Loong Balm combines the effects of seven drinks while keeping all four Soak slots free.
+A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King armor to build Focus, stack damage, and drink from your gourd while sprinting. The Qing-Tian Gourd holds five sips, and Loong Balm combines the effects of seven drinks while keeping all four Soak slots free. You can also carry **10 times as many** of each of the 22 [consumable medicines](#medicines).
 
 **[Download the latest PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)** · [Latest release](https://github.com/JZQT/wukong-super-dasheng/releases/latest) · [All versions](https://github.com/JZQT/wukong-super-dasheng/releases)
 
@@ -73,9 +73,16 @@ The other drinks’ base healing does not stack with Loong Balm’s instant heal
 
 ## Medicines
 
-**You can carry ten times as many of each of the 22 consumable medicines.** The original limits of 1, 3, 6, and 9 increase to 10, 30, 60, and 90 respectively.
+**New in v2.12** · Each of the 22 consumable medicines has a **10× carry limit**. The increase has been confirmed in-game.
 
-You still need to obtain the medicines yourself. If you have some in storage, rest at a Keeper’s Shrine and check your inventory. Medicine effects, crafting costs, and permanent stat upgrades are unchanged.
+| Original limit per medicine | v2.12 limit per medicine | Medicines in this group |
+| ---: | ---: | ---: |
+| 1 | **10** | 6 |
+| 3 | **30** | 4 |
+| 6 | **60** | 6 |
+| 9 | **90** | 6 |
+
+You still need to obtain the medicines yourself. Rest at a Keeper’s Shrine to refill from storage. For example, if you own four pills in total and the new limit is ten, you can carry all four. Medicine effects, crafting costs, and permanent stat upgrades are unchanged.
 
 ## FAQ
 
@@ -93,6 +100,6 @@ Close the game and move `super_dasheng_1_P.pak` out of the game directory. Remov
 
 ---
 
-Values are taken from the v2.12 configuration. Restocking and using medicines beyond the original limits, the bracer and boot effects, and Worryfree Brew’s low-Health bonus still need in-game confirmation.
+Values are taken from the v2.12 configuration. The bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
 
 [Changelog (Chinese)](CHANGELOG.md) · [SHA-256 checksums](releases.sha256) · [Build and verification guide (Chinese)](BUILDING.md)
