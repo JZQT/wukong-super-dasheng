@@ -10,7 +10,14 @@ SPIRITS = "00Main/PBTable/Runtime/SoulSkillDesc.data"
 TALENT_SHA = "4d303fa3f2e64b63fa9765198065425fb656dc18c24af55de59f5f652e912496"
 SPIRIT_SHA = "93a5205571c8436e765eebcab210203f453fc145b0f36b37a105d0591dffe217"
 ORIGINAL = "受到攻击时，恢复少许气力"
-DESCRIPTION = "受击时恢复气力，命中时额外获得棍势。移速略增，生命缓回，蓄力积势更快"
+# One EffectTalentDesc, with the original descriptions on separate lines.
+DESCRIPTION = "\r\n".join((
+    "【不空】受到攻击时，恢复少许气力",
+    "【百足虫】增加些微移动速度",
+    "【青冉冉】缓慢恢复些微生命",
+    "【地狼】打中对手时，额外获得些微棍势",
+    "【黑脸鬼】增加少许蓄力时积攒棍势的速度",
+))
 
 # Ranks 1–3, 4–5 and 6. Columns are Non-Void, Centipede Guai, Verdant
 # Glow, Earth Wolf (AddBuffIDs) and Charface (PassiveSkillIDs).

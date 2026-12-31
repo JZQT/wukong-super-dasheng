@@ -1,4 +1,4 @@
-"""Offline v2.13 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.13.1 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
 import json
@@ -35,11 +35,11 @@ RETAIL = {
     ZH: "3a581cea320f36056d5fa5176c7b04d4d3d64a492fe6afa95e0437ac4345b830",
 }
 RELEASE = {
-    SPIRIT: "3d5506af231b72552dc4aaf70b2c010782b8145cd7a4d7b66c7f7dbde8f1b93b",
+    SPIRIT: "ee5215e608507a07b540f178d7ae6427f347348aad286c4bf6e3f07856e7ad05",
     TALENT: "087f5e717c771c7a6df4e8faf3f474881dffc7affabbe8f353790eb52841e1cb",
     ICONS: "2cabcdd53daee526ee073d8ddcb27bfb8b354c51b3a08396945effea5a1f6406",
     ITEM: "35b8160f204b36a6a3f12da170df6d3a5f8088f040e79e99de5666388bce9653",
-    ZH: "7c40b94e0b34f5f41b891ad19775d414289a0180fd654d48a78d382addf95c84",
+    ZH: "21c01943b7f77f96fc255f92678db3707ec9a23bd7583855d24a4c46d246585c",
 }
 
 
@@ -108,7 +108,15 @@ def verify_spirits(original, data):
     check(len(old) == 329 and list(old) == list(new), "Spirit IDs/order")
     check({i for i in old if old[i] != new[i]} == ranks.keys(), "Unrelated Spirits changed")
     text, refs, _, _ = string_pool(data[ZH])[8781]
-    check(refs == 12 and text == "受击时恢复气力，命中时额外获得棍势。移速略增，生命缓回，蓄力积势更快", "Non-Void localization")
+    lines = text.split("\r\n")
+    sources = (8020, 8031, 8029, 8070, 8086)
+    check(refs == 12 and len(lines) == len(sources), "Non-Void localization or line count")
+    items = rows(original[ITEM])
+    for line, source in zip(lines, sources):
+        name, = (v.decode() for n, w, v in _fields(items[source]) if (n, w) == (2, 2))
+        label = f"【{name}】"
+        check(line.startswith(label) and _ld(30, line[len(label):].encode()) in old[source],
+              f"Non-Void line does not match the original description for {source}")
     for i, tier in ranks.items():
         before = _ld(30, "受到攻击时，恢复少许气力".encode())
         check(old[i].endswith(_vi(29, tier) + before), f"Wrong retail tier for {i}")

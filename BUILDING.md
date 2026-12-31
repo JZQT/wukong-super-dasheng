@@ -28,7 +28,7 @@ python -I rebuild.py --check
 python -I rebuild.py
 ```
 
-输入文件缺失或版本不一致时会在构建前停止。v2.13 共需 10 个原版文件，新增 `TalentSDesc.data` 和 `SoulSkillDesc.data`。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
+输入文件缺失或版本不一致时会在构建前停止。v2.13.1 共需 10 个原版文件，包括 `TalentSDesc.data` 和 `SoulSkillDesc.data`。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
 
 构建时先写入龙膏说明，再根据 `ConsumeDesc.ConsumeType = 4` 找出 22 种人间丹药，在同一份 `ItemDesc.data` 中将对应的 `CarryMax` 乘以 10。离线校验会按独立的物品编号清单核对每一项，排除同名丹方、酒品及泡酒物。
 

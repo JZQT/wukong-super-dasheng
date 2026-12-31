@@ -6,7 +6,7 @@ A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King ar
 
 **[Download the latest PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)** · [Latest release](https://github.com/JZQT/wukong-super-dasheng/releases/latest) · [All versions](https://github.com/JZQT/wukong-super-dasheng/releases)
 
-**v2.13** · PC (Steam) · Game build **1.0.21.23831**
+**v2.13.1** · PC (Steam) · Game build **1.0.21.23831**
 
 Install only `super_dasheng_1_P.pak`. You can skip the source code and earlier releases. You still need to obtain the armor, Spirit, gourd, and drink in the game.
 
@@ -73,6 +73,8 @@ The other drinks’ base healing does not stack with Loong Balm’s instant heal
 
 ## Non-Void Spirit
 
+In v2.13.1, the Simplified Chinese tooltip lists each source Spirit and its original effect on a separate line. All effects are unchanged from v2.13.
+
 **New in v2.13** · Equip Non-Void to gain all five passive effects below. The four added effects scale with Non-Void’s own cultivation level, improving at ranks 4 and 6. The active skill, Qi cost, and cultivation materials are unchanged.
 
 | Source Spirit | Equipped effect |
@@ -112,6 +114,6 @@ Close the game and move `super_dasheng_1_P.pak` out of the game directory. Remov
 
 ---
 
-Values are taken from the v2.13 configuration. Non-Void’s four added passives, the bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
+Values are taken from the v2.13.1 configuration. Non-Void’s five-line tooltip layout, the bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
 
 [Changelog (Chinese)](CHANGELOG.md) · [SHA-256 checksums](releases.sha256) · [Build and verification guide (Chinese)](BUILDING.md)

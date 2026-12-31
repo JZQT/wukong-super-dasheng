@@ -3,7 +3,7 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The patch suffix on super_dasheng_1_P.pak raises its priority over the retail update.
-v2.13 packs nine PBTable tables and simplified Chinese strings into one pak:
+v2.13.1 packs nine PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」

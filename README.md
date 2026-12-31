@@ -6,7 +6,7 @@
 
 **[直接下载最新版 PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)**　·　[最新版说明](https://github.com/JZQT/wukong-super-dasheng/releases/latest)　·　[历史版本](https://github.com/JZQT/wukong-super-dasheng/releases)
 
-当前版本 **v2.13**，适配 **PC Steam 版 1.0.21.23831**。只需下载一个 `super_dasheng_1_P.pak`，无需下载源码或逐版安装。装备、精魄、葫芦和酒仍需在游戏中取得。
+当前版本 **v2.13.1**，适配 **PC Steam 版 1.0.21.23831**。只需下载一个 `super_dasheng_1_P.pak`，无需下载源码或逐版安装。装备、精魄、葫芦和酒仍需在游戏中取得。
 
 ## 安装
 
@@ -69,6 +69,8 @@
 
 ## 不空精魄
 
+v2.13.1 将不空的简体中文携带说明分为五行，每行列出精魄名称和原版效果。各项数值与 v2.13 相同。
+
 **v2.13 新增**　装备不空，即可同时获得五项携带效果。四项新增效果跟随不空的炼养等级，在四阶和六阶增强。化身技「瞬身」、元气消耗和炼养材料不变。
 
 | 来源 | 携带效果 |
@@ -108,6 +110,6 @@
 
 ---
 
-上述数值来自 v2.13 配置。不空的四项新增效果、臂甲和腿甲的独门妙用、无忧醑的危急回血仍待实机确认。
+上述数值来自 v2.13.1 配置。不空携带说明的五行排版、臂甲和腿甲的独门妙用、无忧醑的危急回血仍待实机确认。
 
 [更新记录](CHANGELOG.md) · [文件校验值](releases.sha256) · [源码构建与历史复现](BUILDING.md)
