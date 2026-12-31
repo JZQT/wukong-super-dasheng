@@ -6,11 +6,11 @@ A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King ar
 
 **[Download the latest PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)** · [Latest release](https://github.com/JZQT/wukong-super-dasheng/releases/latest) · [All versions](https://github.com/JZQT/wukong-super-dasheng/releases)
 
-**v2.12** · PC (Steam) · Game build **1.0.21.23831**
+**v2.13** · PC (Steam) · Game build **1.0.21.23831**
 
-Install only `super_dasheng_1_P.pak`. You can skip the source code and earlier releases. You still need to obtain the armor, gourd, and drink in the game.
+Install only `super_dasheng_1_P.pak`. You can skip the source code and earlier releases. You still need to obtain the armor, Spirit, gourd, and drink in the game.
 
-> **Playing in English?** The mod updates Loong Balm’s in-game description in Simplified Chinese only. The English tooltip may still show the original effects. See the [drink effects](#qing-tian-gourd-and-loong-balm) below for the full list.
+> **Playing in English?** The updated tooltips for [Non-Void](#non-void-spirit) and [Loong Balm](#qing-tian-gourd-and-loong-balm) are in Simplified Chinese only. The English tooltips may still show the original effects.
 
 ## Installation
 
@@ -71,11 +71,23 @@ Each sip of **Loong Balm** instantly restores 30% of your maximum Health and boo
 
 The other drinks’ base healing does not stack with Loong Balm’s instant heal. Sour Wine and A Thousand Days Inebriation are excluded.
 
+## Non-Void Spirit
+
+**New in v2.13** · Equip Non-Void to gain all five passive effects below. The four added effects scale with Non-Void’s own cultivation level, improving at ranks 4 and 6. The active skill, Qi cost, and cultivation materials are unchanged.
+
+| Source Spirit | Equipped effect |
+| --- | --- |
+| Non-Void | Recover a little Stamina when hit. |
+| Centipede Guai | Move faster. |
+| Verdant Glow | Gradually recover Health. |
+| Earth Wolf | Gain extra Focus when you hit an enemy. |
+| Charface | Build Focus faster while charging. |
+
 ## Medicines
 
 **New in v2.12** · Each of the 22 consumable medicines has a **10× carry limit**. The increase has been confirmed in-game.
 
-| Original limit per medicine | v2.12 limit per medicine | Medicines in this group |
+| Original limit per medicine | Modded limit per medicine | Medicines in this group |
 | ---: | ---: | ---: |
 | 1 | **10** | 6 |
 | 3 | **30** | 4 |
@@ -92,7 +104,7 @@ Loong Balm has icons for its movement speed and next-attack buffs. The two armor
 
 **Some effects are missing. What should I check?**
 
-Check the PAK filename, folder, and Steam launch option first. Then temporarily move other mods that change armor, set bonuses, gourds, drinks, or medicines out of the game directory. Another mod that edits the item table can override both the medicine limits and Loong Balm’s description. The Simplified Chinese text can also conflict with translation mods. An unchanged English tooltip alone does not mean the mod failed to load.
+Check the PAK filename, folder, and Steam launch option first. Then temporarily move other mods that change armor, set bonuses, Spirits, talents, gourds, drinks, or medicines out of the game directory. Another mod that edits the item table can override both the medicine limits and Loong Balm’s description. The Simplified Chinese text can also conflict with translation mods. An unchanged English tooltip alone does not mean the mod failed to load.
 
 **How do I uninstall or roll back?**
 
@@ -100,6 +112,6 @@ Close the game and move `super_dasheng_1_P.pak` out of the game directory. Remov
 
 ---
 
-Values are taken from the v2.12 configuration. The bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
+Values are taken from the v2.13 configuration. Non-Void’s four added passives, the bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
 
 [Changelog (Chinese)](CHANGELOG.md) · [SHA-256 checksums](releases.sha256) · [Build and verification guide (Chinese)](BUILDING.md)

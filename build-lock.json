@@ -1,5 +1,5 @@
 {
-  "revision": "v2.12",
+  "revision": "v2.13",
   "kind": "release",
   "game": "1.0.21.23831",
   "inputs": {
@@ -10,11 +10,13 @@
     "FUStBuffIconDesc.data": "bba50595883e99252540f1c998151a6c74259131e5bbde140a58bf629ae2a5a8",
     "FUStSuitDesc.data": "44b583d5adcd3e974e49b4ae892f3abf7ab21f13bb51d012eb25718890b190fe",
     "Game.locres": "3a581cea320f36056d5fa5176c7b04d4d3d64a492fe6afa95e0437ac4345b830",
-    "ItemDesc.data": "fd3853a54728893dd3bc7594fb741916d164d2fa0b98023084b20a731da20cd1"
+    "ItemDesc.data": "fd3853a54728893dd3bc7594fb741916d164d2fa0b98023084b20a731da20cd1",
+    "SoulSkillDesc.data": "93a5205571c8436e765eebcab210203f453fc145b0f36b37a105d0591dffe217",
+    "TalentSDesc.data": "4d303fa3f2e64b63fa9765198065425fb656dc18c24af55de59f5f652e912496"
   },
   "output": {
     "name": "super_dasheng_1_P.pak",
-    "bytes": 2935339,
-    "sha256": "fe6feac7c93a3d0a11ab3053f187da6dff3fb798cc53517107851a11a4bace50"
+    "bytes": 3123453,
+    "sha256": "8e9404a0fac4333efce7f8b12d705e7f0ff77ff92395815709b3a66897b06658"
   }
 }

@@ -3,7 +3,7 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The patch suffix on super_dasheng_1_P.pak raises its priority over the retail update.
-v2.12 packs seven PBTable tables and simplified Chinese strings into one pak:
+v2.13 packs nine PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
   * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
@@ -15,11 +15,13 @@ v2.12 packs seven PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStBuffIconDesc.data — 龙膏的移动速度及下一击攻击增益图标
 
   * Runtime/ItemDesc.data — 龙膏说明与 22 种人间丹药的十倍随身上限
-  * Localization/Game/zh/Game.locres — 龙膏简体中文说明
+  * Runtime/TalentSDesc.data — 不空的三档携带效果
+  * Runtime/SoulSkillDesc.data — 不空的六阶携带说明
+  * Localization/Game/zh/Game.locres — 龙膏和不空的简体中文说明
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Round-trip the three equipment baselines and check retail wine table hashes.
-  2. Encode the three JSON sources and apply wine, localization and medicine changes.
+  2. Encode the three JSON sources and apply wine, medicine, Spirit and localization changes.
   3. Pack the staged tables into dist/<pakName>.pak with b1pak.py (mount = b1/Content/).
   4. Read every file back from the pak and compare it with the staged bytes (b1pak.py check).
 Finally each table diff (orig -> new) and SHA-256 hashes are printed.
@@ -44,6 +46,7 @@ import fustsuit    # noqa: E402  (same folder)
 import loong_balm
 import loong_balm_text
 import medicine
+import non_void
 
 ORIG = ROOT / "orig"
 SRC = ROOT / "src"
@@ -186,6 +189,7 @@ def main() -> int:
     extra[loong_balm_text.ITEMS] = medicine.raise_limits(
         extra[loong_balm_text.ITEMS], wine[loong_balm.CONSUME]
     )
+    extra.update(non_void.build(ORIG, extra[loong_balm_text.ZH]))
     for entry, data in extra.items():
         stage_path = STAGE / "b1/Content" / entry
         stage_path.parent.mkdir(parents=True, exist_ok=True)

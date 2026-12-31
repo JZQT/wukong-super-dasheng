@@ -1,4 +1,4 @@
-"""Offline v2.12 check: python -I -B scripts/verify_v210.py [installed.pak]."""
+"""Offline v2.13 check: python -I -B scripts/verify_v210.py [installed.pak]."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import b1pak
 import equipdesc
-from equipdesc import _fields
+from equipdesc import _fields, _ld, _vi
+from loong_balm_text import string_pool
 from verify_v29 import BUFF, CONSUME, ROOT, V28, check, rows, verify_buffs, verify_consume
 
 DIST = ROOT / "dist/super_dasheng_1_P.pak"
@@ -19,20 +20,26 @@ EQUIP = "Runtime/EquipDesc.data"
 ITEM = PB + "Runtime/ItemDesc.data"
 ICONS = PB + "NoneRuntime/FUStBuffIconDesc.data"
 ZH = "Localization/Game/zh/Game.locres"
+SPIRIT = PB + "Runtime/SoulSkillDesc.data"
+TALENT = PB + "Runtime/TalentSDesc.data"
 V29 = {
     **V28,
     CONSUME: "8ff89290e0c74c3133178495fb14dbfd36fba88bff38e4ac80d60e9ff3f5cd6c",
     BUFF: "db997ad21c22b46503653393554f925c2602cf1e3c8f8830fc57594bc70e54a2",
 }
 RETAIL = {
+    SPIRIT: "93a5205571c8436e765eebcab210203f453fc145b0f36b37a105d0591dffe217",
+    TALENT: "4d303fa3f2e64b63fa9765198065425fb656dc18c24af55de59f5f652e912496",
     ICONS: "bba50595883e99252540f1c998151a6c74259131e5bbde140a58bf629ae2a5a8",
     ITEM: "fd3853a54728893dd3bc7594fb741916d164d2fa0b98023084b20a731da20cd1",
     ZH: "3a581cea320f36056d5fa5176c7b04d4d3d64a492fe6afa95e0437ac4345b830",
 }
 RELEASE = {
+    SPIRIT: "3d5506af231b72552dc4aaf70b2c010782b8145cd7a4d7b66c7f7dbde8f1b93b",
+    TALENT: "087f5e717c771c7a6df4e8faf3f474881dffc7affabbe8f353790eb52841e1cb",
     ICONS: "2cabcdd53daee526ee073d8ddcb27bfb8b354c51b3a08396945effea5a1f6406",
     ITEM: "35b8160f204b36a6a3f12da170df6d3a5f8088f040e79e99de5666388bce9653",
-    ZH: "892979a331f0b4ef79c88112b44b11c3e5720cceefb03cc661154089b62093ec",
+    ZH: "7c40b94e0b34f5f41b891ad19775d414289a0180fd654d48a78d382addf95c84",
 }
 
 
@@ -80,6 +87,36 @@ def verify_items(before, after):
     print("PASS: Loong Balm descriptions and 22 medicines changed, 929 other items intact")
 
 
+def verify_spirits(original, data):
+    old, new = rows(original[TALENT]), rows(data[TALENT])
+    expected = {
+        303172: (b"33188", b"21172,21100,21161,21162"),
+        303472: (b"33488", b"21472,21400,21461,21462"),
+        303672: (b"33688", b"21672,21600,21661,21662"),
+    }
+    check(len(old) == 347 and list(old) == list(new), "Talent IDs/order")
+    check({i for i in old if old[i] != new[i]} == expected.keys(), "Unrelated talents changed")
+    for i, (passive, buffs) in expected.items():
+        before = _ld(6, buffs.split(b",")[0])
+        after = _ld(5, passive) + _ld(6, buffs)
+        check(new[i].count(after) == 1 and new[i].replace(after, before) == old[i],
+              f"Wrong Non-Void passive or buffs at {i}")
+
+    old, new = rows(original[SPIRIT]), rows(data[SPIRIT])
+    tiers = (303172, 303172, 303172, 303472, 303472, 303672)
+    ranks = dict(zip((8020, 8120, 8220, 8320, 8420, 8520), tiers))
+    check(len(old) == 329 and list(old) == list(new), "Spirit IDs/order")
+    check({i for i in old if old[i] != new[i]} == ranks.keys(), "Unrelated Spirits changed")
+    text, refs, _, _ = string_pool(data[ZH])[8781]
+    check(refs == 12 and text == "受击时恢复气力，命中时额外获得棍势。移速略增，生命缓回，蓄力积势更快", "Non-Void localization")
+    for i, tier in ranks.items():
+        before = _ld(30, "受到攻击时，恢复少许气力".encode())
+        check(old[i].endswith(_vi(29, tier) + before), f"Wrong retail tier for {i}")
+        check(new[i] == old[i][:-len(before)] + _ld(30, text.encode()),
+              f"Non-Void skill or upgrade changed at {i}")
+    print("PASS: all six Non-Void ranks, three passive tiers, active skill and Chinese text")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pak", type=Path, nargs="?", help="installed pak to compare against dist")
@@ -95,7 +132,7 @@ def main():
     target = installed or DIST
     version, mount, entries = b1pak.list_pak(target, None)
     expected = {PB + k for k in V29} | set(RELEASE)
-    check(version == 11 and mount == MOUNT and len(entries) == 8, "Unexpected pak layout")
+    check(version == 11 and mount == MOUNT and len(entries) == 10, "Unexpected pak layout")
     check({e[5] for e in entries} == {MOUNT + k for k in expected}, "Unexpected members")
     data = {e[5][len(MOUNT):]: b1pak.read_file(target, e, None, None) for e in entries}
     for k, sha in V29.items():
@@ -103,13 +140,14 @@ def main():
             verify_equipment(data[PB + k])
         else:
             check(digest(data[PB + k]) == sha, f"v2.9 table changed: {k}")
-    print("PASS: eight members, four other v2.9 tables byte-identical")
+    print("PASS: ten members, four other v2.9 tables byte-identical")
     verify_consume(data[PB + CONSUME])
     verify_buffs(data[PB + BUFF])
     original = {k: (ROOT / "orig" / Path(k).name).read_bytes() for k in RETAIL}
     for k, sha in RETAIL.items():
         check(digest(original[k]) == sha, f"Wrong retail baseline: {k}")
     verify_items(original[ITEM], data[ITEM])
+    verify_spirits(original, data)
     old_icons, icons = rows(original[ICONS]), rows(data[ICONS])
     check(data[ICONS].startswith(original[ICONS]) and len(old_icons) == 275,
           "Retail HUD mappings changed")

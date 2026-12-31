@@ -11,6 +11,7 @@
 | 四件披挂的独门妙用 | [equipdesc.py](scripts/equipdesc.py) |
 | 龙膏酒效、状态栏图标与简体中文说明 | [loong_balm.py](scripts/loong_balm.py) · [loong_balm_text.py](scripts/loong_balm_text.py) |
 | 22 种人间丹药的随身上限 | [medicine.py](scripts/medicine.py) |
+| 不空的携带效果及简体中文说明 | [non_void.py](scripts/non_void.py) |
 | 构建与离线校验 | [rebuild.py](rebuild.py) · [build.py](scripts/build.py) · [verify_v210.py](scripts/verify_v210.py) |
 
 [版本记录](CHANGELOG.md) · [本版构建清单](build-lock.json) · [正式包 SHA-256](releases.sha256)
@@ -27,9 +28,11 @@ python -I rebuild.py --check
 python -I rebuild.py
 ```
 
-输入文件缺失或版本不一致时会在构建前停止。v2.12 共需 8 个原版文件。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
+输入文件缺失或版本不一致时会在构建前停止。v2.13 共需 10 个原版文件，新增 `TalentSDesc.data` 和 `SoulSkillDesc.data`。`rebuild.py` 从脚本里的补丁定义生成临时 JSON，调用该版本的打包脚本，再从包内读回文件。`--check` 还会核对历史文件名、大小与完整 SHA-256。只想改效果时，请编辑 `scripts/` 中相应模块的补丁定义，再执行常规构建。
 
 构建时先写入龙膏说明，再根据 `ConsumeDesc.ConsumeType = 4` 找出 22 种人间丹药，在同一份 `ItemDesc.data` 中将对应的 `CarryMax` 乘以 10。离线校验会按独立的物品编号清单核对每一项，排除同名丹方、酒品及泡酒物。
+
+不空的六个等级对应三档携带效果。`non_void.py` 保留受击回气力，在 `TalentSDesc` 中按档合并百足虫、青冉冉与地狼的 `AddBuffIDs`，并添加黑脸鬼的 `PassiveSkillIDs`。`SoulSkillDesc` 只改不空的携带说明，随后在已包含龙膏说明的 `Game.locres` 上更新对应的共享文本。
 
 ## 复核历史
 
