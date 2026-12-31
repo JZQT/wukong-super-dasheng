@@ -3,25 +3,26 @@
 """Build the mod pak from src/ (stdlib only, needs Python 3).
 
 The patch suffix on super_dasheng_1_P.pak raises its priority over the retail update.
-v2.13.1 packs nine PBTable tables and simplified Chinese strings into one pak:
+v2.14 packs nine PBTable tables and simplified Chinese strings into one pak:
   * NoneRuntime/FUStSuitDesc.data  — 神珍大圣套 / 行者套 / 金身套 / 玄铁套 / 凡品大圣套
-  * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口
+  * Runtime/EquipAttrDesc.data     — 青田葫芦盛酒量 1 口 -> 5 口、四件珍玩属性
   * Runtime/EquipDesc.data         — 凤翅紫金冠 12001「更容易触发闪身」
                                      锁子黄金甲 12002「疾奔时可饮酒」
                                      点翠飞龙釬 12003「消耗积攒的棍势增加暴击率」
                                      藕丝步云履 12004「生命不足时缓回，水中增强」
+                                     四件珍玩保留原有套装和外观，增加属性、天赋和分行说明
   * Runtime/ConsumeDesc.data       — 龙膏 2012 增加六种酒的附加效果
   * NoneRuntime/FUStBuffDesc-Item.data — 拆出缓回、回蓝、元气及移速
-  * NoneRuntime/FUStBuffIconDesc.data — 龙膏的移动速度及下一击攻击增益图标
+  * NoneRuntime/FUStBuffIconDesc.data — 保留原版图标和龙膏的移速、下一击攻击图标
 
   * Runtime/ItemDesc.data — 龙膏说明与 22 种人间丹药的十倍随身上限
-  * Runtime/TalentSDesc.data — 不空的三档携带效果
+  * Runtime/TalentSDesc.data — 不空的三档携带效果和四件珍玩的被动与增益
   * Runtime/SoulSkillDesc.data — 不空的六阶携带说明
-  * Localization/Game/zh/Game.locres — 龙膏和不空的简体中文说明
+  * Localization/Game/zh/Game.locres — 龙膏、不空和四件珍玩的简体中文说明
 
 Steps (any failure aborts with a non-zero exit code and leaves no half-built pak):
   1. Round-trip the three equipment baselines and check retail wine table hashes.
-  2. Encode the three JSON sources and apply wine, medicine, Spirit and localization changes.
+  2. Apply the cross-table patches to the three JSON models and the other tables.
   3. Pack the staged tables into dist/<pakName>.pak with b1pak.py (mount = b1/Content/).
   4. Read every file back from the pak and compare it with the staged bytes (b1pak.py check).
 Finally each table diff (orig -> new) and SHA-256 hashes are printed.
@@ -47,6 +48,7 @@ import loong_balm
 import loong_balm_text
 import medicine
 import non_void
+import curios
 
 ORIG = ROOT / "orig"
 SRC = ROOT / "src"
@@ -164,32 +166,36 @@ def main() -> int:
 
     # 2. encode src ---------------------------------------------------------------
     print("[2/4] encode src -> protobuf and verify")
-    models: dict[str, dict] = {}
-    stage_bytes: dict[str, bytes] = {}
-    files: list[str] = []
+    models = {}
     for table in TABLES:
-        _orig, json_path, stage_path = paths_for(table)
-        if not json_path.exists():
-            fail(f"missing source table {json_path}")
-        model = table["codec"].load_json(json_path)
-        data = table["codec"].encode(model)
-        stage_path.parent.mkdir(parents=True, exist_ok=True)
-        stage_path.write_bytes(data)
-        if table["codec"].decode(data) != model:
-            fail(f"{json_path.relative_to(ROOT)} does not decode back to its JSON source")
-        models[table["name"]] = model
-        stage_bytes[table["name"]] = data
-        files.append(f"{TABLE_PREFIX}{table['entry']}={stage_path}")
-        print(f"    OK: {table['game_path']} -> {len(data)} bytes (decodes back to JSON source)")
+        _, path, _ = paths_for(table)
+        if not path.exists():
+            fail(f"missing source table {path}")
+        models[table["name"]] = table["codec"].load_json(path)
 
     wine = loong_balm.build(ORIG)
     extra = {TABLE_PREFIX + name: data for name, data in wine.items()}
     extra.update(loong_balm_text.build(ORIG))
-    # Both features share ItemDesc. Apply the limits to the localized table.
     extra[loong_balm_text.ITEMS] = medicine.raise_limits(
         extra[loong_balm_text.ITEMS], wine[loong_balm.CONSUME]
     )
     extra.update(non_void.build(ORIG, extra[loong_balm_text.ZH]))
+    curios.apply(models["EquipDesc"], models["EquipAttrDesc"], extra)
+
+    stage_bytes: dict[str, bytes] = {}
+    files: list[str] = []
+    for table in TABLES:
+        _, _, stage_path = paths_for(table)
+        model = models[table["name"]]
+        data = table["codec"].encode(model)
+        stage_path.parent.mkdir(parents=True, exist_ok=True)
+        stage_path.write_bytes(data)
+        if table["codec"].decode(data) != model:
+            fail(f"{table['name']} does not decode back to the staged model")
+        stage_bytes[table["name"]] = data
+        files.append(f"{TABLE_PREFIX}{table['entry']}={stage_path}")
+        print(f"    OK: {table['game_path']} -> {len(data)} bytes (matches staged model)")
+
     for entry, data in extra.items():
         stage_path = STAGE / "b1/Content" / entry
         stage_path.parent.mkdir(parents=True, exist_ok=True)
