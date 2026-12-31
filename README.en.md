@@ -2,7 +2,9 @@
 
 [![简体中文 · CN](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-CN-c23b32?labelColor=353942)](README.md "简体中文") [![English · EN](https://img.shields.io/badge/English-EN-2166aa?labelColor=353942)](README.en.md "English")
 
-A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King armor to build Focus, stack damage, and drink from your gourd while sprinting. The Qing-Tian Gourd holds five sips, and Loong Balm combines the effects of seven drinks while keeping all four Soak slots free. You can also carry **10 times as many** of each of the 22 [consumable medicines](#medicines).
+A single-player mod for **Black Myth: Wukong**. Wear the Mythical Monkey King armor to build Focus, stack damage, and drink from your gourd while sprinting. Equip [Non-Void](#non-void-spirit) to gain five passive effects at once.
+
+The Qing-Tian Gourd holds five sips, and Loong Balm combines the effects of seven drinks while keeping all four Soak slots free. You can also carry **10 times as many** of each of the 22 [consumable medicines](#medicines).
 
 **[Download the latest PAK](https://github.com/JZQT/wukong-super-dasheng/releases/latest/download/super_dasheng_1_P.pak)** · [Latest release](https://github.com/JZQT/wukong-super-dasheng/releases/latest) · [All versions](https://github.com/JZQT/wukong-super-dasheng/releases)
 
@@ -73,9 +75,9 @@ The other drinks’ base healing does not stack with Loong Balm’s instant heal
 
 ## Non-Void Spirit
 
-In v2.13.1, the Simplified Chinese tooltip lists each source Spirit and its original effect on a separate line. All effects are unchanged from v2.13.
+Non-Void keeps its original Stamina recovery effect and gains four more passives from the Spirits below. The added effects improve when Non-Void reaches ranks 4 and 6. Its active skill, Qi cost, and cultivation materials stay the same.
 
-**New in v2.13** · Equip Non-Void to gain all five passive effects below. The four added effects scale with Non-Void’s own cultivation level, improving at ranks 4 and 6. The active skill, Qi cost, and cultivation materials are unchanged.
+[v2.13](https://github.com/JZQT/wukong-super-dasheng/releases/tag/v2.13) added the four passives. [v2.13.1](https://github.com/JZQT/wukong-super-dasheng/releases/tag/v2.13.1) only changes the Simplified Chinese tooltip. In-game testing confirmed that all five lines fit, each showing the source Spirit and its effect.
 
 | Source Spirit | Equipped effect |
 | --- | --- |
@@ -114,6 +116,6 @@ Close the game and move `super_dasheng_1_P.pak` out of the game directory. Remov
 
 ---
 
-Values are taken from the v2.13.1 configuration. Non-Void’s five-line tooltip layout, the bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
+Values are taken from the v2.13.1 configuration. The bracer and boot effects and Worryfree Brew’s low-Health bonus still need in-game confirmation.
 
 [Changelog (Chinese)](CHANGELOG.md) · [SHA-256 checksums](releases.sha256) · [Build and verification guide (Chinese)](BUILDING.md)
